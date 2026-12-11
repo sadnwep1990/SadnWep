@@ -65,7 +65,6 @@
     display: none !important;
   }
 
-  /* Auth Gate */
   .auth-wrap {
     min-height: 100vh;
     display: flex;
@@ -232,7 +231,6 @@
     border-color: rgba(245, 158, 11, 0.3);
   }
 
-  /* App Layout */
   .app-shell {
     display: flex;
     min-height: 100vh;
@@ -567,7 +565,6 @@
 </head>
 <body>
 
-<!-- Authentication & Sign-Up Screen -->
 <section id="login-screen" class="auth-wrap">
   <div class="auth-card">
     <div class="brand-row" style="justify-content:space-between;">
@@ -589,47 +586,41 @@
     <div id="login-error" class="err-msg hidden"></div>
     <div id="auth-success" class="ok-msg hidden"></div>
 
-    <!-- Login Form -->
+    <!-- Email Sign In -->
     <form id="login-form" autocomplete="off">
       <div class="field">
-        <label for="login-username">اسم المستخدم</label>
-        <input id="login-username" type="text" required autocomplete="off">
+        <label for="login-email">البريد الإلكتروني (أو اسم المستخدم للمالك)</label>
+        <input id="login-email" type="text" required autocomplete="email">
       </div>
       <div class="field">
         <label for="login-password">كلمة المرور</label>
-        <input id="login-password" type="password" required autocomplete="new-password">
+        <input id="login-password" type="password" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">تسجيل الدخول</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">تسجيل الدخول بالبريد الإلكتروني</button>
     </form>
 
-    <!-- Self-Registration Form -->
+    <!-- Email Sign Up (starts as visitot; higher rank assigns equal or lower role) -->
     <form id="signup-form" class="hidden" autocomplete="off">
       <div class="field">
         <label for="su-name">الاسم الكامل</label>
-        <input id="su-name" type="text" required placeholder="الاسم الثلاثي أو اسم الجهة">
+        <input id="su-name" type="text" required placeholder="الاسم الكامل">
       </div>
       <div class="field">
-        <label for="su-username">اسم المستخدم</label>
-        <input id="su-username" type="text" required autocomplete="off">
+        <label for="su-email">البريد الإلكتروني</label>
+        <input id="su-email" type="email" required autocomplete="email" placeholder="name@example.com">
       </div>
       <div class="field">
         <label for="su-password">كلمة المرور</label>
         <input id="su-password" type="password" required autocomplete="new-password">
       </div>
       <div class="field">
-        <label for="su-role">نوع الحساب</label>
-        <select id="su-role">
-          <option value="visitot">زائر (visitot)</option>
-          <option value="Customer">عميل (Customer)</option>
-          <option value="Sadn. Min. Geo">جيولوجي تعدين سادن (Sadn. Min. Geo)</option>
-          <option value="Sadn. Min.Eng">مهندس تعدين سادن (Sadn. Min.Eng)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="su-client-tag">اسم الشركة / جهة العميل (إن كان عميلاً)</label>
+        <label for="su-client-tag">جهة العمل / اسم الشركة (اختياري)</label>
         <input id="su-client-tag" type="text" placeholder="مثال: شركة واديكو">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إنشاء الحساب الآن</button>
+      <div style="color:var(--muted);font-size:0.8rem;margin-bottom:12px;">
+        يبدأ الحساب الجديد بصلاحية <strong>زائر (visitot)</strong> ويقوم صاحب الرتبة الأعلى بمنحك الرتبة المناسبة.
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إنشاء حساب (زائر)</button>
     </form>
 
     <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-2);">
@@ -643,7 +634,6 @@
   </div>
 </section>
 
-<!-- Main Portal Shell -->
 <div id="app-shell" class="app-shell hidden">
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-head">
@@ -692,14 +682,13 @@
   </div>
 </div>
 
-<!-- Isolated Single-Fire Print Container -->
 <div id="print-mount"></div>
 
 <script>
 (() => {
   const TODAY_STR = "2026-12-11";
-  const STORAGE_KEY = "sadn_engineering_v6_5_db";
-  const SESSION_KEY = "sadn_engineering_v6_5_session";
+  const STORAGE_KEY = "sadn_engineering_v6_6_db";
+  const SESSION_KEY = "sadn_engineering_v6_6_session";
   const SB_URL_KEY = "sadn_supabase_project_url";
   const SB_ANON_KEY = "sb_publishable_mx_BGpz9ygCLk2sp2s9VOg_uUiyZK2G";
 
@@ -744,6 +733,8 @@
       users: [
         {
           id: "u-root-owner",
+          authUserId: "",
+          email: "zayd.gh@sadn-eng.local",
           name: "جيو / زياد غانم",
           username: "Zayd_Gh",
           password: "123",
@@ -760,7 +751,6 @@
 
   let db = loadDB();
   let currentUserId = null;
-  // Default landing screen is the display/reporting screen ("display")
   let activeNav = "display";
   let activeSubtab = "view";
   let isPrinting = false;
@@ -853,7 +843,7 @@
     if (!sbClient) return false;
     try {
       const [uRes, pRes, rRes, aRes] = await Promise.all([
-        sbClient.from("sadn_users").select("*"),
+        sbClient.from("sadn_profiles").select("*"),
         sbClient.from("sadn_production").select("*"),
         sbClient.from("sadn_reports").select("*"),
         sbClient.from("sadn_appearance").select("*").eq("id", "main").maybeSingle()
@@ -862,16 +852,22 @@
       if (uRes.error) throw uRes.error;
 
       if (Array.isArray(uRes.data) && uRes.data.length > 0) {
-        db.users = uRes.data.map(row => ({
-          id: row.id,
-          name: row.name,
-          username: row.username,
-          password: row.password,
-          role: row.role,
-          branchId: row.branch_id || "eg-mining-aswan",
-          clientTag: row.client_tag || "",
-          avatar: row.avatar || ""
-        }));
+        const localById = new Map(db.users.map(u => [u.id, u]));
+        db.users = uRes.data.map(row => {
+          const prev = localById.get(row.id) || {};
+          return {
+            id: row.id,
+            authUserId: row.auth_user_id || prev.authUserId || "",
+            email: row.email || prev.email || "",
+            name: row.name,
+            username: row.username || prev.username || "",
+            password: prev.password || "",
+            role: row.role || "visitot",
+            branchId: row.branch_id || "eg-mining-aswan",
+            clientTag: row.client_tag || "",
+            avatar: row.avatar || ""
+          };
+        });
       }
 
       if (Array.isArray(pRes.data)) {
@@ -916,16 +912,17 @@
     }
   }
 
-  async function syncUserToCloud(userObj) {
+  async function syncProfileToCloud(userObj) {
     saveLocalDB();
     if (!sbClient) return;
     try {
-      await sbClient.from("sadn_users").upsert({
+      await sbClient.from("sadn_profiles").upsert({
         id: userObj.id,
+        auth_user_id: userObj.authUserId || null,
+        email: userObj.email,
         name: userObj.name,
-        username: userObj.username,
-        password: userObj.password,
-        role: userObj.role,
+        username: userObj.username || "",
+        role: userObj.role || "visitot",
         branch_id: userObj.branchId || "eg-mining-aswan",
         client_tag: userObj.clientTag || "",
         avatar: userObj.avatar || ""
@@ -938,11 +935,11 @@
     }
   }
 
-  async function deleteUserFromCloud(userId) {
+  async function deleteProfileFromCloud(userId) {
     saveLocalDB();
     if (!sbClient) return;
     try {
-      await sbClient.from("sadn_users").delete().eq("id", userId);
+      await sbClient.from("sadn_profiles").delete().eq("id", userId);
     } catch {}
   }
 
@@ -962,8 +959,6 @@
         status: row.status || "wip",
         created_by: row.createdBy || ""
       });
-      cloudConnected = true;
-      updateSyncIndicators();
     } catch {}
   }
 
@@ -1216,7 +1211,6 @@
     return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
-  // Auth & Sign-Up Handlers
   function setAuthMode(mode) {
     const isSignup = mode === "signup";
     document.getElementById("tab-auth-login").classList.toggle("active", !isSignup);
@@ -1227,36 +1221,78 @@
     document.getElementById("auth-success").classList.add("hidden");
   }
 
+  // Email login via Supabase Auth (with fallback for root owner account if needed)
   async function handleLoginSubmit(e) {
     e.preventDefault();
-    const uInput = document.getElementById("login-username").value.trim();
-    const pInput = document.getElementById("login-password").value;
+    const idOrEmail = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
     const errEl = document.getElementById("login-error");
+    errEl.classList.add("hidden");
 
     if (sbClient) {
       await pullFromSupabase(true);
     }
 
-    const found = db.users.find(u => u.username === uInput && u.password === pInput);
+    if (sbClient && idOrEmail.includes("@")) {
+      const { data: authData, error: authErr } = await sbClient.auth.signInWithPassword({
+        email: idOrEmail,
+        password
+      });
+      if (!authErr && authData && authData.user) {
+        const authUid = authData.user.id;
+        let profile = db.users.find(u => u.authUserId === authUid || u.email.toLowerCase() === idOrEmail.toLowerCase());
+        if (!profile) {
+          profile = {
+            id: `u-${authUid}`,
+            authUserId: authUid,
+            email: idOrEmail,
+            name: authData.user.user_metadata?.name || idOrEmail.split("@")[0],
+            username: idOrEmail.split("@")[0],
+            password: "",
+            role: "visitot",
+            branchId: "eg-mining-aswan",
+            clientTag: authData.user.user_metadata?.client_tag || "",
+            avatar: ""
+          };
+          db.users.push(profile);
+          await syncProfileToCloud(profile);
+        } else if (!profile.authUserId) {
+          profile.authUserId = authUid;
+          await syncProfileToCloud(profile);
+        }
+
+        currentUserId = profile.id;
+        sessionStorage.setItem(SESSION_KEY, profile.id);
+        document.getElementById("login-form").reset();
+        enterApp();
+        return;
+      }
+    }
+
+    // Local / Root fallback match
+    const found = db.users.find(u =>
+      (u.email.toLowerCase() === idOrEmail.toLowerCase() || u.username === idOrEmail) &&
+      u.password === password
+    );
+
     if (!found) {
-      errEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة";
+      errEl.textContent = "تعذر تسجيل الدخول، تأكد من البريد الإلكتروني وكلمة المرور وربط Supabase";
       errEl.classList.remove("hidden");
       return;
     }
 
-    errEl.classList.add("hidden");
     currentUserId = found.id;
     sessionStorage.setItem(SESSION_KEY, found.id);
     document.getElementById("login-form").reset();
     enterApp();
   }
 
+  // Self-registration always assigns default role "visitot" (Visitor)
   async function handleSignupSubmit(e) {
     e.preventDefault();
     const name = document.getElementById("su-name").value.trim();
-    const username = document.getElementById("su-username").value.trim();
+    const email = document.getElementById("su-email").value.trim().toLowerCase();
     const password = document.getElementById("su-password").value;
-    const requestedRole = document.getElementById("su-role").value;
     const clientTag = document.getElementById("su-client-tag").value.trim();
 
     const errEl = document.getElementById("login-error");
@@ -1264,46 +1300,62 @@
     errEl.classList.add("hidden");
     okEl.classList.add("hidden");
 
-    // Self-registration cannot grant Web.Eng or Ownr
-    const allowedSelfRoles = ["Sadn. Min.Eng", "Sadn. Min. Geo", "Customer", "visitot"];
-    const safeRole = allowedSelfRoles.includes(requestedRole) ? requestedRole : "visitot";
-
     if (sbClient) {
       await pullFromSupabase(true);
     }
 
-    if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-      errEl.textContent = "اسم المستخدم مسجل مسبقاً، اختر اسماً آخر";
+    if (db.users.some(u => u.email.toLowerCase() === email)) {
+      errEl.textContent = "هذا البريد الإلكتروني مسجل بالفعل";
       errEl.classList.remove("hidden");
       return;
     }
 
-    const created = {
+    let authUserId = "";
+    if (sbClient) {
+      const { data: signData, error: signErr } = await sbClient.auth.signUp({
+        email,
+        password,
+        options: { data: { name, client_tag: clientTag } }
+      });
+      if (signErr) {
+        errEl.textContent = signErr.message || "تعذر إنشاء الحساب على Supabase";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      authUserId = signData?.user?.id || "";
+    }
+
+    const newProfile = {
       id: `u-${Date.now()}`,
+      authUserId,
+      email,
       name,
-      username,
-      password,
-      role: safeRole,
+      username: email.split("@")[0],
+      password: sbClient ? "" : password,
+      role: "visitot",
       branchId: "eg-mining-aswan",
-      clientTag: safeRole === "Customer" ? (clientTag || name) : clientTag,
+      clientTag,
       avatar: ""
     };
 
-    db.users.push(created);
-    await syncUserToCloud(created);
+    db.users.push(newProfile);
+    await syncProfileToCloud(newProfile);
 
     document.getElementById("signup-form").reset();
     setAuthMode("login");
-    okEl.textContent = "تم إنشاء الحساب بنجاح، يمكنك الآن تسجيل الدخول باسم المستخدم وكلمة المرور.";
+    okEl.textContent = "تم إنشاء الحساب برتبة (زائر - visitot). سجل دخولك بالبريد الإلكتروني وكلمة المرور.";
     okEl.classList.remove("hidden");
   }
 
-  function logout() {
+  async function logout() {
+    if (sbClient) {
+      try { await sbClient.auth.signOut(); } catch {}
+    }
     currentUserId = null;
     sessionStorage.removeItem(SESSION_KEY);
     document.getElementById("app-shell").classList.add("hidden");
     document.getElementById("login-screen").classList.remove("hidden");
-    document.getElementById("login-username").value = "";
+    document.getElementById("login-email").value = "";
     document.getElementById("login-password").value = "";
     setAuthMode("login");
     initSupabaseClient();
@@ -1317,7 +1369,6 @@
     document.getElementById("login-screen").classList.add("hidden");
     document.getElementById("app-shell").classList.remove("hidden");
 
-    // Default screen is display/reporting
     activeNav = "display";
     activeSubtab = "view";
     applyAppearance();
@@ -1327,9 +1378,9 @@
 
   function getNavItemsForRole(roleCode) {
     const user = getCurrentUser();
-    const isAdminOrStaff = roleCode !== "Customer" && roleCode !== "visitot";
+    const isStaff = roleCode !== "Customer" && roleCode !== "visitot";
     const myRank = getRoleObj(roleCode).rank;
-    const hasLowerUsers = user && db.users.some(u => u.id !== user.id && getRoleObj(u.role).rank > myRank);
+    const canManageLower = isStaff && ROLES.some(r => r.rank >= myRank);
 
     const items = [
       { id: "display", label: "شاشة العرض", icon: "📺" },
@@ -1338,12 +1389,12 @@
       { id: "reports", label: "التقارير الفنية", icon: "📁" }
     ];
 
-    if (isAdminOrStaff) {
+    if (isStaff) {
       items.splice(1, 0, { id: "input", label: "إدخال الإنتاج", icon: "⛏️" });
     }
 
-    if (isAdminOrStaff && hasLowerUsers) {
-      items.push({ id: "users", label: "الفرق التابعة", icon: "👥" });
+    if (canManageLower && user) {
+      items.push({ id: "users", label: "منح الصلاحيات والمستخدمون", icon: "👥" });
     }
 
     if (roleCode === "Web.Eng") {
@@ -1479,7 +1530,7 @@
       <div class="card">
         <h3 class="card-title">بوابة سادن للهندسة</h3>
         <p style="color:var(--muted);margin:0;">
-          كل مستخدم يرى بياناته وصلاحياته المخصصة له فقط دون كشف أي حسابات أعلى رتبة.
+          الدخول عبر البريد الإلكتروني وصلاحية البداية زائر (visitot)، ومنح الرتبة المساوية أو الأدنى يتم من صاحب الرتبة الأعلى فقط.
         </p>
       </div>
     `;
@@ -1504,7 +1555,7 @@
   function renderProductionInputView() {
     const user = getCurrentUser();
     if (!user || user.role === "Customer" || user.role === "visitot") {
-      return `<div class="card">وضع العرض فقط متاح لحسابك.</div>`;
+      return `<div class="card">وضع العرض فقط متاح لحسابك الحالي.</div>`;
     }
 
     return `
@@ -1579,7 +1630,7 @@
         cuttingsMeters: Number(document.getElementById("p-cut").value) || 0,
         coreMeters: Number(document.getElementById("p-core").value) || 0,
         status: document.getElementById("p-status").value,
-        createdBy: user ? user.username : ""
+        createdBy: user ? user.email : ""
       };
       db.production.push(row);
       await syncProductionToCloud(row);
@@ -2041,87 +2092,57 @@
     });
   }
 
-  // Strictly shows only lower-ranked users (higher ranks like Web.Eng / Ownr are completely hidden)
+  // Higher-ranked user assigns equal or lower roles (rank >= myRank) to users below them; higher ranks are hidden
   function renderUsersView() {
     const me = getCurrentUser();
     if (!me || me.role === "Customer" || me.role === "visitot") {
-      return `<div class="card">غير مصرح لك بإدارة المستخدمين.</div>`;
+      return `<div class="card">غير مصرح لك بمنح الصلاحيات.</div>`;
     }
 
     const myRank = getRoleObj(me.role).rank;
-    const allowedTargetRoles = ROLES.filter(r => r.rank > myRank);
-    const manageableUsers = db.users.filter(u => u.id !== me.id && getRoleObj(u.role).rank > myRank);
-
-    if (!manageableUsers.length && !allowedTargetRoles.length) {
-      return `<div class="card">لا توجد مستويات أدنى متاحة لإدارتها من حسابك.</div>`;
-    }
+    const assignableRoles = ROLES.filter(r => r.rank >= myRank);
+    const visibleUsers = db.users.filter(u => u.id !== me.id && getRoleObj(u.role).rank > myRank);
 
     return `
-      ${allowedTargetRoles.length ? `
       <div class="card">
-        <h3 class="card-title">إضافة مستخدم تابع (أدنى من رتبتك فقط)</h3>
-        <form id="create-user-form" class="filter-bar">
-          <div class="field" style="margin:0;">
-            <label>الاسم الكامل</label>
-            <input id="nu-name" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>اسم المستخدم</label>
-            <input id="nu-username" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>كلمة المرور</label>
-            <input id="nu-password" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>الصلاحية</label>
-            <select id="nu-role">
-              ${allowedTargetRoles.map(r => `<option value="${r.code}">${r.labelAr} (${r.code})</option>`).join("")}
-            </select>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>جهة العميل</label>
-            <input id="nu-client-tag" type="text" placeholder="اختياري">
-          </div>
-          <div class="field" style="margin:0;">
-            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إضافة</button>
-          </div>
-        </form>
-      </div>` : ""}
-
-      <div class="card">
-        <h3 class="card-title">الحسابات الأدنى رتبة</h3>
+        <h3 class="card-title">منح الصلاحيات للمستخدمين (رتبة مساوية لرتبتك أو أدنى منها فقط)</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>#</th>
                 <th>الاسم</th>
-                <th>اسم المستخدم</th>
-                <th>كلمة المرور</th>
-                <th>الصلاحية</th>
+                <th>البريد الإلكتروني</th>
+                <th>الرتبة الحالية</th>
+                <th>منح رتبة (مساوية أو أدنى)</th>
                 <th>جهة العميل</th>
                 <th>إجراءات</th>
               </tr>
             </thead>
             <tbody>
-              ${manageableUsers.length ? manageableUsers.map((u, idx) => {
+              ${visibleUsers.length ? visibleUsers.map((u, idx) => {
                 const rObj = getRoleObj(u.role);
                 return `
                   <tr>
                     <td>${idx + 1}</td>
-                    <td><input class="edit-u-name" data-id="${u.id}" type="text" value="${u.name}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td><input class="edit-u-user" data-id="${u.id}" type="text" value="${u.username}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td><input class="edit-u-pass" data-id="${u.id}" type="text" value="${u.password}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
                     <td><span class="badge badge-role">${rObj.labelAr} (${u.role})</span></td>
-                    <td><input class="edit-u-tag" data-id="${u.id}" type="text" value="${u.clientTag || ""}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
+                    <td>
+                      <select class="assign-role-sel" data-id="${u.id}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+                        ${assignableRoles.map(ar => `<option value="${ar.code}" ${u.role === ar.code ? "selected" : ""}>${ar.labelAr} (${ar.code})</option>`).join("")}
+                      </select>
+                    </td>
+                    <td>
+                      <input class="assign-tag-inp" data-id="${u.id}" type="text" value="${u.clientTag || ""}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">
+                    </td>
                     <td style="display:flex;gap:6px;">
-                      <button class="btn btn-sm btn-primary save-u-btn" data-id="${u.id}">حفظ</button>
-                      <button class="btn btn-sm btn-danger del-u-btn" data-id="${u.id}">حذف</button>
+                      <button class="btn btn-sm btn-primary save-role-btn" data-id="${u.id}">اعتماد الرتبة</button>
+                      <button class="btn btn-sm btn-danger del-user-btn" data-id="${u.id}">حذف</button>
                     </td>
                   </tr>
                 `;
-              }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد حسابات أدنى رتبة حالياً.</td></tr>`}
+              }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا يوجد مستخدمون في رتبة أدنى من رتبتك حالياً.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -2133,73 +2154,35 @@
     const me = getCurrentUser();
     const myRank = me ? getRoleObj(me.role).rank : 999;
 
-    const form = document.getElementById("create-user-form");
-    if (form) {
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const username = document.getElementById("nu-username").value.trim();
-        const roleCode = document.getElementById("nu-role").value;
-        if (getRoleObj(roleCode).rank <= myRank) {
-          showToast("غير مسموح بإضافة رتبة مساوية أو أعلى من رتبتك");
-          return;
-        }
-        if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم بالفعل");
-          return;
-        }
-        const newUser = {
-          id: `u-${Date.now()}`,
-          name: document.getElementById("nu-name").value.trim(),
-          username,
-          password: document.getElementById("nu-password").value,
-          role: roleCode,
-          branchId: me.branchId || "eg-mining-aswan",
-          clientTag: document.getElementById("nu-client-tag").value.trim(),
-          avatar: ""
-        };
-        db.users.push(newUser);
-        await syncUserToCloud(newUser);
-        showToast("تمت إضافة الحساب بنجاح");
-        renderActiveView();
-      });
-    }
-
-    document.querySelectorAll(".save-u-btn").forEach(btn => {
+    document.querySelectorAll(".save-role-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         const target = db.users.find(u => u.id === id);
         if (!target || target.role === "Web.Eng" || getRoleObj(target.role).rank <= myRank) return;
 
-        const nameVal = document.querySelector(`.edit-u-name[data-id="${id}"]`).value.trim();
-        const userVal = document.querySelector(`.edit-u-user[data-id="${id}"]`).value.trim();
-        const passVal = document.querySelector(`.edit-u-pass[data-id="${id}"]`).value;
-        const tagVal = document.querySelector(`.edit-u-tag[data-id="${id}"]`).value.trim();
-
-        if (!nameVal || !userVal || !passVal) {
-          showToast("يرجى استكمال الحقول");
-          return;
-        }
-        if (db.users.some(u => u.id !== id && u.username.toLowerCase() === userVal.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم لحساب آخر");
+        const chosenRole = document.querySelector(`.assign-role-sel[data-id="${id}"]`).value;
+        const chosenObj = getRoleObj(chosenRole);
+        if (chosenObj.rank < myRank) {
+          showToast("لا يمكنك منح رتبة أعلى من رتبتك");
           return;
         }
 
-        target.name = nameVal;
-        target.username = userVal;
-        target.password = passVal;
+        const tagVal = document.querySelector(`.assign-tag-inp[data-id="${id}"]`).value.trim();
+        target.role = chosenRole;
         target.clientTag = tagVal;
-        await syncUserToCloud(target);
-        showToast("تم حفظ التعديلات");
+        await syncProfileToCloud(target);
+        showToast(`تم منح الحساب رتبة ${chosenObj.labelAr}`);
+        renderActiveView();
       });
     });
 
-    document.querySelectorAll(".del-u-btn").forEach(btn => {
+    document.querySelectorAll(".del-user-btn").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.id;
         const target = db.users.find(u => u.id === id);
         if (!target || target.role === "Web.Eng" || getRoleObj(target.role).rank <= myRank) return;
         db.users = db.users.filter(u => u.id !== id);
-        await deleteUserFromCloud(id);
+        await deleteProfileFromCloud(id);
         showToast("تم حذف الحساب");
         renderActiveView();
       });
@@ -2231,12 +2214,8 @@
             <input id="prof-name" type="text" value="${user.name}" required>
           </div>
           <div class="field">
-            <label>اسم المستخدم</label>
-            <input id="prof-username" type="text" value="${user.username}" required>
-          </div>
-          <div class="field">
-            <label>كلمة المرور</label>
-            <input id="prof-password" type="text" value="${user.password}" required>
+            <label>البريد الإلكتروني</label>
+            <input id="prof-email" type="email" value="${user.email}" required>
           </div>
 
           <button type="submit" class="btn btn-primary">حفظ بياناتي الشخصية</button>
@@ -2271,23 +2250,21 @@
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const newName = document.getElementById("prof-name").value.trim();
-        const newUser = document.getElementById("prof-username").value.trim();
-        const newPass = document.getElementById("prof-password").value;
+        const newEmail = document.getElementById("prof-email").value.trim().toLowerCase();
 
-        if (!newName || !newUser || !newPass) {
+        if (!newName || !newEmail) {
           showToast("يرجى عدم ترك الحقول فارغة");
           return;
         }
-        if (db.users.some(u => u.id !== user.id && u.username.toLowerCase() === newUser.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم بالفعل");
+        if (db.users.some(u => u.id !== user.id && u.email.toLowerCase() === newEmail)) {
+          showToast("البريد الإلكتروني مستخدم بالفعل");
           return;
         }
 
         user.name = newName;
-        user.username = newUser;
-        user.password = newPass;
+        user.email = newEmail;
         user.avatar = pendingAvatar;
-        await syncUserToCloud(user);
+        await syncProfileToCloud(user);
         renderShellChrome();
         showToast("تم حفظ بياناتك الشخصية وصورتك بنجاح");
       });
@@ -2425,7 +2402,6 @@
     }
   }
 
-  // Global Listeners
   document.getElementById("tab-auth-login").addEventListener("click", () => setAuthMode("login"));
   document.getElementById("tab-auth-signup").addEventListener("click", () => setAuthMode("signup"));
   document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
@@ -2476,7 +2452,6 @@
     renderActiveView();
   });
 
-  // Boot
   (async () => {
     applyAppearance();
     initSupabaseClient();
