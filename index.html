@@ -1,258 +1,2884 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SADN Engineering Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<style>
-:root{--bg:#0b1120;--card:#161f33;--bd:#25314d;--gold:#f59e0b;--tx:#e5e7eb;--mu:#94a3b8}
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--tx)}
-a{color:inherit;text-decoration:none}.w{max-width:1150px;margin:auto;padding:0 16px}
-nav{position:sticky;top:0;z-index:5;background:#0b1120ee;border-bottom:1px solid var(--bd);backdrop-filter:blur(6px)}
-nav .w{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px}
-nav a{padding:6px 10px;border-radius:8px;font-size:.92rem}nav a:hover{background:var(--card)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold)}.brand img{height:36px;width:auto}
-.sp{flex:1}.btn{background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 16px;font:600 .9rem Cairo;cursor:pointer}
-.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.r{background:#dc2626;color:#fff}.btn.s{padding:4px 10px;font-size:.8rem}
-.hero{padding:80px 0;text-align:center;background:radial-gradient(circle at 50% 0,#1e2a4a,transparent 70%)}
-.hero h1{font-size:clamp(1.8rem,5vw,3.2rem);margin:0 0 12px}.hero p{color:var(--mu);max-width:640px;margin:0 auto 22px}
-h2{margin:36px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
-.card:hover{transform:translateY(-3px);border-color:var(--gold)}.card img{width:100%;height:170px;object-fit:cover;display:block}
-.card .p{padding:14px}.card h3{margin:0 0 4px}small,.mu{color:var(--mu)}.card p{margin:8px 0 0;color:var(--mu);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;max-width:460px;margin:40px auto}
-input,select,textarea{width:100%;background:#0b1120;border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:9px;margin:4px 0 12px;font:inherit}
-label{font-size:.85rem;color:var(--mu)}table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:middle}.tw{overflow-x:auto;background:var(--card);border-radius:12px;border:1px solid var(--bd)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}.tabs .btn{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.tabs .on{background:var(--gold);color:#111}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
-.stat b{font-size:1.8rem;color:var(--gold);display:block}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.md{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
-.md>div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
-.md img{max-width:100%;border-radius:10px}.tag{padding:2px 8px;border-radius:20px;background:#25314d;font-size:.75rem}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 18px;border-radius:10px;z-index:30;display:none;font-weight:600}
-footer{margin-top:60px;border-top:1px solid var(--bd);padding:24px 0;text-align:center;color:var(--mu)}.c{text-align:center;padding:40px;color:var(--mu)}
-</style>
-</head>
-<body>
-<nav><div class="w" id="nav"></div></nav>
-<main class="w" id="app"></main>
-<footer><div class="w" id="foot"></div></footer>
-<div id="toast"></div><div id="modal"></div>
-<script>
-// ===== الإعدادات: ضع مفتاح Publishable فقط (لا تضع service_role أبداً) =====
-const SB_URL='https://bkplimsdvzzsieocnqny.supabase.co';
-const SB_KEY='sb_publishable_mx_BGpz9ygCLk2sp2s9VOg_uUiyZK2G';
-const sb=supabase.createClient(SB_URL,SB_KEY);
-// ==========================================================================
-const $=s=>document.querySelector(s),app=$('#app'),rows={};
-let me=null,prof=null,cfg={};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3500)};
-const isAdmin=()=>prof?.role==='admin'&&prof?.status==='approved';
-const fd=d=>d?new Date(d).toLocaleDateString('ar-EG'):'';
-const ST={pending:'قيد المراجعة',approved:'مفعّل',rejected:'مرفوض',suspended:'معلّق'};
-const ENT={
- services:{t:'الخدمات',f:[['title','الاسم'],['category','التصنيف'],['description','الوصف','ta'],['image_url','الصورة','img'],['sort_order','الترتيب','num']]},
- projects:{t:'المشروعات',f:[['title','الاسم'],['category','التصنيف'],['location','الموقع'],['status','الحالة','sel'],['start_date','تاريخ البداية','date'],['completion_date','تاريخ الانتهاء','date'],['description','الوصف','ta'],['cover_image','صورة الغلاف','img']]},
- announcements:{t:'الأخبار',f:[['title','العنوان'],['content','المحتوى','ta'],['image_url','الصورة','img']]}};
-const SET=[['site_name','اسم الموقع'],['logo_url','اللوجو','img'],['hero_title','عنوان الواجهة'],['hero_text','وصف الواجهة','ta'],['about_text','نبذة عنا','ta'],['vision','الرؤية','ta'],['mission','الرسالة','ta'],['email','البريد'],['phone','الهاتف'],['address','العنوان'],['facebook','رابط فيسبوك'],['linkedin','رابط لينكدإن'],['footer_text','نص التذييل'],['seo_title','SEO Title'],['seo_description','SEO Description','ta']];
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سادن للهندسة | Sadn Engineering Portal V5.1</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-async function init(){
- await loadAuth();await loadCfg();
- sb.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){location.hash='#/reset'}});
- addEventListener('hashchange',route);route();
-}
-async function loadAuth(){
- const {data:{session}}=await sb.auth.getSession();me=session?.user||null;prof=null;
- if(me){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data}
-}
-async function loadCfg(){
- const {data,error}=await sb.from('site_settings').select('*');cfg={};
- if(error)toast('تعذر الاتصال بقاعدة البيانات: '+error.message);
- (data||[]).forEach(r=>cfg[r.setting_key]=r.setting_value);
- document.title=cfg.seo_title||cfg.site_name||'SADN Engineering Portal';
- let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement('meta');m.name='description';document.head.append(m)}m.content=cfg.seo_description||'';
- $('#foot').innerHTML=esc(cfg.footer_text||'© SADN Engineering Portal')+(cfg.email?` · ${esc(cfg.email)}`:'')+(cfg.phone?` · ${esc(cfg.phone)}`:'');
-}
-function nav(){
- const l=[['','الرئيسية'],['about','من نحن'],['services','الخدمات'],['projects','المشروعات'],['news','الأخبار'],['contact','تواصل معنا']];
- let r=me?`<a href="#/account">حسابي</a>${isAdmin()?'<a href="#/admin"><b style="color:var(--gold)">لوحة التحكم</b></a>':''}<a href="#" onclick="out();return false">تسجيل الخروج</a>`:'<a href="#/login">تسجيل الدخول</a><a href="#/register">إنشاء حساب</a>';
- $('#nav').innerHTML=`<a class="brand" href="#/">${cfg.logo_url?`<img src="${esc(cfg.logo_url)}">`:''}${esc(cfg.site_name||'SADN Engineering Portal')}</a><div class="sp"></div>`+l.map(x=>`<a href="#/${x[0]}">${x[1]}</a>`).join('')+r;
-}
-async function out(){await sb.auth.signOut();me=prof=null;location.hash='#/';route()}
-async function route(){
- const h=(location.hash||'#/').slice(2).split('?')[0]||'home';
- nav();app.innerHTML='<p class="c">جارٍ التحميل…</p>';
- try{await (P[h]||P.home)()}catch(e){app.innerHTML=`<p class="c">حدث خطأ: ${esc(e.message)}</p>`}
- scrollTo(0,0);
-}
-async function pub(tb,o){const {data,error}=await sb.from(tb).select('*').eq('published',true).order(o,{ascending:o==='sort_order'});if(error)toast(error.message);rows[tb]=data||[];return rows[tb]}
-const card=(tb,r,img,sub)=>`<div class="card" onclick="show('${tb}','${r.id}')">${r[img]?`<img loading="lazy" src="${esc(r[img])}">`:''}<div class="p"><h3>${esc(r.title)}</h3><small>${esc(sub||'')}</small><p>${esc(r.description||r.content||'')}</p></div></div>`;
-function show(tb,id,o){
- const r=o||rows[tb].find(x=>x.id===id);const img=r.image_url||r.cover_image;
- $('#modal').innerHTML=`<div class="md" onclick="if(event.target===this)this.remove()"><div>${img?`<img src="${esc(img)}">`:''}<h2>${esc(r.title)}</h2>
- <p class="mu">${[r.category,r.location,r.status,r.start_date&&'من '+fd(r.start_date),r.completion_date&&'إلى '+fd(r.completion_date)].filter(Boolean).map(esc).join(' · ')}</p>
- <p style="white-space:pre-wrap">${esc(r.description||r.content||'')}</p><button class="btn g" onclick="this.closest('.md').remove()">إغلاق</button></div></div>`;
-}
-const P={
- async home(){
-  const [s,p,n]=await Promise.all([pub('services','sort_order'),pub('projects','created_at'),pub('announcements','created_at')]);
-  app.innerHTML=`<section class="hero"><h1>${esc(cfg.hero_title||cfg.site_name||'SADN Engineering Portal')}</h1><p>${esc(cfg.hero_text||'')}</p>
-  <a class="btn" href="#/services">خدماتنا</a> <a class="btn g" href="#/projects">مشروعاتنا</a> <a class="btn g" href="#/contact">تواصل معنا</a></section>
-  <h2>الخدمات</h2><div class="grid">${s.slice(0,3).map(r=>card('services',r,'image_url',r.category)).join('')||'<p class="mu">لا توجد خدمات منشورة بعد.</p>'}</div>
-  <h2>المشروعات</h2><div class="grid">${p.slice(0,3).map(r=>card('projects',r,'cover_image',r.category)).join('')||'<p class="mu">لا توجد مشروعات منشورة بعد.</p>'}</div>
-  <h2>آخر الأخبار</h2><div class="grid">${n.slice(0,3).map(r=>card('announcements',r,'image_url',fd(r.created_at))).join('')||'<p class="mu">لا توجد أخبار بعد.</p>'}</div>`;
- },
- async about(){app.innerHTML=`<h2>من نحن</h2><p style="white-space:pre-wrap">${esc(cfg.about_text||'')}</p><h2>الرؤية</h2><p>${esc(cfg.vision||'')}</p><h2>الرسالة</h2><p>${esc(cfg.mission||'')}</p>`},
- async services(){const s=await pub('services','sort_order');app.innerHTML=`<h2>الخدمات الهندسية</h2><div class="grid">${s.map(r=>card('services',r,'image_url',r.category)).join('')||'<p class="mu">لا توجد خدمات منشورة.</p>'}</div>`},
- async news(){const s=await pub('announcements','created_at');app.innerHTML=`<h2>الأخبار والإعلانات</h2><div class="grid">${s.map(r=>card('announcements',r,'image_url',fd(r.created_at))).join('')||'<p class="mu">لا توجد أخبار.</p>'}</div>`},
- async projects(){
-  const s=await pub('projects','created_at');const u=k=>[...new Set(s.map(x=>x[k]).filter(Boolean))];
-  const opt=a=>'<option value="">الكل</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');
-  app.innerHTML=`<h2>المشروعات</h2><div class="bar" style="max-width:520px"><select id="fc" onchange="pf()">${opt(u('category'))}</select><select id="fs" onchange="pf()">${opt(u('status'))}</select></div><div class="grid" id="pg"></div>`;
-  window.pf=()=>{const c=$('#fc').value,t=$('#fs').value;$('#pg').innerHTML=s.filter(x=>(!c||x.category===c)&&(!t||x.status===t)).map(r=>card('projects',r,'cover_image',[r.category,r.status].filter(Boolean).join(' · '))).join('')||'<p class="mu">لا نتائج.</p>'};pf();
- },
- async contact(){
-  app.innerHTML=`<div class="box" style="max-width:600px"><h2 style="margin-top:0">تواصل معنا</h2><p class="mu">${[cfg.email,cfg.phone,cfg.address].filter(Boolean).map(esc).join(' · ')}</p>
-  ${cfg.facebook?`<a href="${esc(cfg.facebook)}" target="_blank" rel="noopener">فيسبوك</a> `:''}${cfg.linkedin?`<a href="${esc(cfg.linkedin)}" target="_blank" rel="noopener">لينكدإن</a>`:''}
-  <label>الاسم</label><input id="cn"><label>البريد</label><input id="ce" type="email"><label>الهاتف</label><input id="cp"><label>الموضوع</label><input id="cs"><label>الرسالة</label><textarea id="cm" rows="5"></textarea>
-  <button class="btn" onclick="sendMsg(this)">إرسال</button></div>`;
- },
- async login(){
-  app.innerHTML=`<div class="box"><h2 style="margin-top:0">تسجيل الدخول</h2><label>البريد</label><input id="e" type="email"><label>كلمة المرور</label><input id="p" type="password">
-  <button class="btn" onclick="login(this)">دخول</button> <a href="#/forgot" class="mu">نسيت كلمة المرور؟</a></div>`;
- },
- async register(){
-  app.innerHTML=`<div class="box"><h2 style="margin-top:0">إنشاء حساب</h2><label>الاسم الكامل</label><input id="n"><label>البريد</label><input id="e" type="email">
-  <label>كلمة المرور (8 أحرف على الأقل)</label><input id="p" type="password"><label>تأكيد كلمة المرور</label><input id="p2" type="password"><button class="btn" onclick="reg(this)">إنشاء الحساب</button></div>`;
- },
- async forgot(){app.innerHTML=`<div class="box"><h2 style="margin-top:0">استعادة كلمة المرور</h2><label>البريد</label><input id="e" type="email"><button class="btn" onclick="forgot(this)">إرسال الرابط</button></div>`},
- async reset(){app.innerHTML=`<div class="box"><h2 style="margin-top:0">كلمة مرور جديدة</h2><input id="p" type="password" placeholder="8 أحرف على الأقل"><button class="btn" onclick="resetPw(this)">حفظ</button></div>`},
- async account(){
-  if(!me){location.hash='#/login';return}
-  app.innerHTML=`<div class="box"><h2 style="margin-top:0">حسابي</h2><p>الاسم: ${esc(prof?.full_name)}</p><p>البريد: ${esc(me.email)}</p>
-  <p>الحالة: <span class="tag">${ST[prof?.status]||'غير معروفة'}</span></p><p>الصلاحية: <span class="tag">${prof?.role==='admin'?'مدير':'مستخدم'}</span></p>
-  ${prof?.status==='pending'?'<p class="mu">حسابك قيد مراجعة المدير.</p>':''}${prof?.status==='rejected'?'<p class="mu">تم رفض طلب التسجيل.</p>':''}${prof?.status==='suspended'?'<p class="mu">حسابك معلّق.</p>':''}</div>`;
- },
- async admin(){
-  if(!isAdmin()){app.innerHTML='<p class="c">هذه الصفحة للمدير فقط.</p>';return}
-  const T=[['dash','الرئيسية'],['users','المستخدمون'],['services','الخدمات'],['projects','المشروعات'],['announcements','الأخبار'],['msgs','الرسائل'],['settings','الإعدادات']];
-  app.innerHTML=`<div class="tabs">${T.map(t=>`<button class="btn" id="t_${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="ab"></div>`;
-  window.tab=async k=>{document.querySelectorAll('.tabs .btn').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));$('#ab').innerHTML='<p class="c">جارٍ التحميل…</p>';
-   try{await (ENT[k]?adminEnt(k):A[k]())}catch(e){$('#ab').innerHTML='<p class="c">خطأ: '+esc(e.message)+'</p>'}};
-  tab('dash');
- }};
-const A={
- async dash(){
-  const c=async(tb,f)=>{let q=sb.from(tb).select('*',{count:'exact',head:true});if(f)q=f(q);const {count,error}=await q;if(error)throw error;return count??0};
-  const [u,pe,pr,sv,ms,an]=await Promise.all([c('profiles'),c('profiles',q=>q.eq('status','pending')),c('projects',q=>q.eq('published',true)),c('services'),c('contact_messages',q=>q.eq('status','new')),c('announcements')]);
-  const {data:act}=await sb.from('user_activity').select('*').order('created_at',{ascending:false}).limit(10);
-  const S=(n,l)=>`<div class="stat"><b>${n}</b>${l}</div>`;
-  $('#ab').innerHTML=`<div class="stats">${S(u,'المستخدمون')}${S(pe,'طلبات معلقة')}${S(pr,'مشروعات منشورة')}${S(sv,'الخدمات')}${S(an,'الأخبار')}${S(ms,'رسائل جديدة')}</div><h2>آخر الأنشطة</h2>
-  <div class="tw"><table>${(act||[]).map(a=>`<tr><td>${esc(a.description)}</td><td>${fd(a.created_at)}</td></tr>`).join('')||'<tr><td>لا أنشطة بعد.</td></tr>'}</table></div>`;
- },
- async users(){
-  const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw error;rows.users=data;
-  $('#ab').innerHTML=`<div class="bar"><input id="us" placeholder="بحث بالاسم أو البريد" style="max-width:260px" oninput="ul()"><select id="uf" style="max-width:180px" onchange="ul()"><option value="">كل الحالات</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="tw"><table id="ut"></table></div>`;
-  window.ul=()=>{const s=$('#us').value.toLowerCase(),f=$('#uf').value;
-   $('#ut').innerHTML='<tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الحالة</th><th>الصلاحية</th><th>إجراءات</th></tr>'+rows.users.filter(u=>(!f||u.status===f)&&((u.full_name||'')+(u.email||'')).toLowerCase().includes(s)).map(u=>{
-    const self=u.id===me.id;return `<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${fd(u.created_at)}</td><td><span class="tag">${ST[u.status]||u.status}</span></td><td>${u.role==='admin'?'مدير':'مستخدم'}</td><td>${self?'<span class="mu">أنت</span>':
-    `${u.status!=='approved'?`<button class="btn s" onclick="setU('${u.id}',{status:'approved'})">قبول</button> `:''}${u.status==='pending'?`<button class="btn s r" onclick="setU('${u.id}',{status:'rejected'})">رفض</button> `:''}${u.status==='approved'?`<button class="btn s g" onclick="setU('${u.id}',{status:'suspended'})">تعليق</button> `:''}
-    <button class="btn s g" onclick="setU('${u.id}',{role:'${u.role==='admin'?'user':'admin'}'})">${u.role==='admin'?'سحب الإدارة':'ترقية لمدير'}</button> <button class="btn s r" onclick="delU('${u.id}')">حذف</button>`}</td></tr>`}).join('')};ul();
- },
- async msgs(){
-  const {data,error}=await sb.from('contact_messages').select('*').order('created_at',{ascending:false});if(error)throw error;
-  $('#ab').innerHTML=`<div class="tw"><table><tr><th>المرسل</th><th>الموضوع والرسالة</th><th>التاريخ</th><th>الحالة</th><th></th></tr>${data.map(m=>`<tr><td>${esc(m.name)}<br><small>${esc(m.email)} ${esc(m.phone)}</small></td><td><b>${esc(m.subject)}</b><br>${esc(m.message)}</td><td>${fd(m.created_at)}</td>
-  <td><select onchange="msgSt('${m.id}',this.value)">${[['new','جديدة'],['read','مقروءة'],['replied','تم الرد']].map(s=>`<option value="${s[0]}" ${m.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></td><td><button class="btn s r" onclick="delRow('contact_messages','${m.id}','msgs')">حذف</button></td></tr>`).join('')||'<tr><td>لا رسائل.</td></tr>'}</table></div>`;
- },
- async settings(){
-  $('#ab').innerHTML=`<div class="box" style="max-width:700px;margin:0">${SET.map(([k,l,t])=>`<label>${l}</label>${fld('s_'+k,cfg[k]||'',t)}`).join('')}<button class="btn" onclick="saveSet(this)">حفظ الإعدادات</button></div>`;
- }};
-function fld(id,v,t,opts){
- if(t==='ta')return `<textarea id="${id}" rows="4">${esc(v)}</textarea>`;
- if(t==='img')return `<input id="${id}" type="hidden" value="${esc(v)}"><div id="${id}_p">${v?`<img src="${esc(v)}" style="height:70px;border-radius:8px">`:''}</div><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="upl(this,'${id}')">`;
- if(t==='sel')return `<select id="${id}">${['قيد التنفيذ','منتهي','قادم','متوقف'].map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
- return `<input id="${id}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}">`;
-}
-async function upl(inp,id){
- const f=inp.files[0];if(!f)return;
- if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type))return toast('نوع الملف غير مسموح');
- if(f.size>5*1024*1024)return toast('الحجم الأقصى 5MB');
- toast('جارٍ الرفع…');const path=`${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
- const {error}=await sb.storage.from('site-assets').upload(path,f,{contentType:f.type});
- if(error)return toast('فشل الرفع: '+error.message);
- const url=sb.storage.from('site-assets').getPublicUrl(path).data.publicUrl;
- $('#'+id).value=url;$('#'+id+'_p').innerHTML=`<img src="${url}" style="height:70px;border-radius:8px">`;toast('تم الرفع');
-}
-const log=(t,d)=>sb.from('user_activity').insert({user_id:me.id,activity_type:t,description:d});
-async function adminEnt(tb){
- const E=ENT[tb];const {data,error}=await sb.from(tb).select('*').order('created_at',{ascending:false});if(error)throw error;rows[tb]=data;
- $('#ab').innerHTML=`<div class="bar"><h2 style="margin:0">${E.t}</h2><button class="btn" onclick="edit('${tb}')">+ إضافة</button></div><br><div class="tw"><table><tr><th>العنوان</th><th>التاريخ</th><th>النشر</th><th></th></tr>${data.map(r=>`<tr><td>${esc(r.title)}</td><td>${fd(r.created_at)}</td>
- <td><button class="btn s ${r.published?'':'g'}" onclick="togPub('${tb}','${r.id}',${!r.published})">${r.published?'منشور':'مسودة'}</button></td><td><button class="btn s g" onclick="edit('${tb}','${r.id}')">تعديل</button> <button class="btn s r" onclick="delRow('${tb}','${r.id}','${tb}')">حذف</button></td></tr>`).join('')||'<tr><td>لا بيانات.</td></tr>'}</table></div>`;
-}
-function edit(tb,id){
- const E=ENT[tb],r=id?rows[tb].find(x=>x.id===id):{};
- $('#modal').innerHTML=`<div class="md"><div><h3 style="margin-top:0">${id?'تعديل':'إضافة'} - ${E.t}</h3>${E.f.map(([k,l,t])=>`<label>${l}</label>${fld('f_'+k,r[k]??'',t)}`).join('')}
- <label><input type="checkbox" id="f_pub" style="width:auto" ${r.published?'checked':''}> منشور (وإلا يبقى مسودة)</label><br><br>
- <button class="btn" onclick="save('${tb}','${id||''}',this)">حفظ</button> <button class="btn g" onclick="prev('${tb}')">معاينة</button> <button class="btn g" onclick="$('#modal').innerHTML=''">إلغاء</button></div></div>`;
-}
-const collect=tb=>{const o={};for(const [k,,t] of ENT[tb].f){let v=$('#f_'+k).value;if(t==='num')v=v===''?0:+v;else if(t==='date'&&!v)v=null;o[k]=v}return o};
-function prev(tb){const o=collect(tb);const h=$('#modal').innerHTML;show(tb,null,o);const m=$('#modal').lastElementChild;m.style.zIndex=40;m.onclick=e=>{if(e.target===m)m.remove()}}
-async function save(tb,id,b){
- const o=collect(tb);if(!String(o.title||'').trim())return toast('العنوان مطلوب');
- o.published=$('#f_pub').checked;o.updated_at=new Date().toISOString();b.disabled=true;
- const {error}=id?await sb.from(tb).update(o).eq('id',id):await sb.from(tb).insert(o);b.disabled=false;
- if(error)return toast('فشل الحفظ: '+error.message);
- log('save',(id?'تعديل ':'إضافة ')+ENT[tb].t+': '+o.title);$('#modal').innerHTML='';toast('تم الحفظ');adminEnt(tb);
-}
-async function togPub(tb,id,v){const {error}=await sb.from(tb).update({published:v}).eq('id',id);if(error)return toast(error.message);log('publish',(v?'نشر':'إلغاء نشر')+' في '+ENT[tb].t);adminEnt(tb)}
-async function delRow(tb,id,back){
- if(!confirm('هل تريد الحذف نهائياً؟'))return;const {error}=await sb.from(tb).delete().eq('id',id);if(error)return toast(error.message);
- log('delete','حذف من '+tb);toast('تم الحذف');tab(back);
-}
-async function msgSt(id,s){const {error}=await sb.from('contact_messages').update({status:s}).eq('id',id);toast(error?error.message:'تم التحديث')}
-async function setU(id,patch){const {error}=await sb.from('profiles').update(patch).eq('id',id);if(error)return toast(error.message);log('user','تغيير مستخدم: '+JSON.stringify(patch));toast('تم');tab('users')}
-async function delU(id){
- if(!confirm('حذف الحساب نهائياً؟'))return;
- const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'delete',user_id:id}});
- if(error||data?.error)return toast('فشل الحذف: '+(data?.error||error.message));log('user','حذف مستخدم');toast('تم الحذف');tab('users');
-}
-async function saveSet(b){
- b.disabled=true;const up=SET.map(([k])=>({setting_key:k,setting_value:$('#s_'+k).value,updated_at:new Date().toISOString()}));
- const {error}=await sb.from('site_settings').upsert(up,{onConflict:'setting_key'});b.disabled=false;
- if(error)return toast('فشل الحفظ: '+error.message);await loadCfg();nav();log('settings','تعديل إعدادات الموقع');toast('تم حفظ الإعدادات');
-}
-async function sendMsg(b){
- const o={name:$('#cn').value.trim(),email:$('#ce').value.trim(),phone:$('#cp').value.trim(),subject:$('#cs').value.trim(),message:$('#cm').value.trim()};
- if(!o.name||!/^\S+@\S+\.\S+$/.test(o.email)||!o.message)return toast('أكمل الاسم وبريداً صحيحاً والرسالة');
- b.disabled=true;const {error}=await sb.from('contact_messages').insert(o);b.disabled=false;
- if(error)return toast('فشل الإرسال: '+error.message);toast('تم إرسال رسالتك');['cn','ce','cp','cs','cm'].forEach(i=>$('#'+i).value='');
-}
-async function login(b){
- b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});b.disabled=false;
- if(error)return toast('بيانات الدخول غير صحيحة');
- await loadAuth();location.hash=isAdmin()?'#/admin':'#/account';route();
-}
-async function reg(b){
- const n=$('#n').value.trim(),e=$('#e').value.trim(),p=$('#p').value;
- if(!n||!e)return toast('أكمل البيانات');if(p.length<8)return toast('كلمة المرور قصيرة');if(p!==$('#p2').value)return toast('كلمتا المرور غير متطابقتين');
- b.disabled=true;const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});b.disabled=false;
- if(error)return toast(error.message);
- app.innerHTML=`<div class="box"><h2 style="margin-top:0">تم إنشاء الحساب</h2><p>${data.session?'حسابك قيد مراجعة المدير.':'تحقق من بريدك لتأكيد الحساب، ثم سيراجع المدير طلبك.'}</p></div>`;
- if(data.session){await loadAuth();nav()}
-}
-async function forgot(b){
- const {error}=await sb.auth.resetPasswordForEmail($('#e').value.trim(),{redirectTo:location.origin+location.pathname});
- toast(error?error.message:'إن كان البريد مسجلاً فقد أُرسل الرابط');
-}
-async function resetPw(b){
- const p=$('#p').value;if(p.length<8)return toast('كلمة المرور قصيرة');
- const {error}=await sb.auth.updateUser({password:p});if(error)return toast(error.message);toast('تم التغيير');await loadAuth();location.hash='#/account';
-}
-init();
-</script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sadn: {
+                            gold: '#f59e0b',
+                            goldDark: '#d97706',
+                            navy: '#0b1120',
+                            slate: '#111827',
+                            card: '#161f33',
+                            border: '#25314d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --font-main: 'Cairo', 'Inter', sans-serif;
+        }
+        [dir="ltr"] {
+            --font-main: 'Inter', 'Cairo', sans-serif;
+        }
+        body {
+            font-family: var(--font-main);
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.25);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.45);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.8);
+        }
+
+        /* Standard Table Precision Alignment */
+        .sadn-data-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+        .sadn-data-table th,
+        .sadn-data-table td {
+            padding: 0.75rem 0.85rem;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .sadn-data-table th {
+            white-space: nowrap;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+        .sadn-data-table td {
+            font-size: 0.875rem;
+        }
+        .nowrap-cell {
+            white-space: nowrap !important;
+        }
+
+        /* Print Architecture: Strictly isolated report only, one month per page */
+        #print-mount {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            #app-shell,
+            #modal-backdrop,
+            #toast-container {
+                display: none !important;
+            }
+            #print-mount {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .print-sheet {
+                width: 100%;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 4mm 0;
+                box-sizing: border-box;
+                page-break-inside: avoid;
+            }
+            .print-sheet.page-break {
+                page-break-after: always;
+                break-after: page;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+                margin-top: 8px;
+            }
+            .print-table th {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 6px 8px;
+                border: 1px solid #334155;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            .print-table td {
+                padding: 5px 7px;
+                border: 1px solid #cbd5e1;
+                color: #0f172a !important;
+            }
+            .print-table tr:nth-child(even) td {
+                background-color: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .print-total-row td {
+                background-color: #fef3c7 !important;
+                color: #0f172a !important;
+                font-weight: 800 !important;
+                border-top: 2px solid #d97706 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .print-kpi-box {
+                border: 1px solid #cbd5e1;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                border-radius: 6px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body class="dark bg-slate-100 text-slate-900 dark:bg-sadn-navy dark:text-slate-100 transition-colors duration-200">
+
+    <!-- Main Application Shell (Hidden during print) -->
+    <div id="app-shell" class="min-h-screen flex flex-col">
+
+        <!-- Top Header Bar -->
+        <header class="sticky top-0 z-30 bg-white/95 dark:bg-sadn-slate/95 backdrop-blur border-b border-slate-200 dark:border-sadn-border px-3 sm:px-5 py-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Right/Left Start: Sidebar Toggle + Brand + Context Sub-Tabs -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btn-toggle-sidebar" onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-sadn-card dark:hover:bg-slate-800 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-sadn-border transition" title="Toggle Menu">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+
+                    <!-- Company Identity -->
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-md shadow-amber-500/20">
+                            <i class="fa-solid fa-helmet-safety"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="brand-title" class="font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">سادن للهندسة</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">V5.1</span>
+                            </div>
+                            <p id="brand-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">بوابة العمليات الهندسية والاستكشاف وإدارة الإنتاج</p>
+                        </div>
+                    </div>
+
+                    <!-- Top Bar Sub-Navigation (Rendered dynamically when inside "الإنتاج" or sub-sections) -->
+                    <div id="top-subnav-container" class="flex items-center gap-1.5 bg-slate-100 dark:bg-sadn-navy p-1 rounded-xl border border-slate-200 dark:border-sadn-border">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- End Controls: Role Switcher, Language, Theme, Backup -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Active User / Role Switcher -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-sadn-card px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-sadn-border">
+                        <i class="fa-solid fa-user-shield text-amber-500 text-xs"></i>
+                        <select id="active-user-select" onchange="switchActiveUser(this.value)" class="bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <button onclick="doLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold"><i class="fa-solid fa-right-from-bracket me-1"></i>خروج</button>
+                    <!-- Language Switcher -->
+                    <select id="lang-select" onchange="setLanguage(this.value)" class="bg-slate-100 dark:bg-sadn-card text-xs font-bold text-slate-800 dark:text-slate-100 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-sadn-border focus:outline-none cursor-pointer">
+                        <option value="ar">العربية (AR)</option>
+                        <option value="en">English (EN)</option>
+                        <option value="es">Español (ES)</option>
+                        <option value="de">Deutsch (DE)</option>
+                    </select>
+
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-sadn-card dark:hover:bg-slate-800 text-slate-700 dark:text-amber-400 border border-slate-200 dark:border-sadn-border transition" title="Toggle Dark/Light Mode">
+                        <i id="theme-icon" class="fa-solid fa-sun"></i>
+                    </button>
+
+                    <!-- JSON Backup Export / Import -->
+                    <button onclick="exportBackupJSON()" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold transition" title="تصدير نسخة احتياطية JSON">
+                        <i class="fa-solid fa-download"></i>
+                        <span data-i18n="backupExport">نسخة JSON</span>
+                    </button>
+                    <label class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-sky-600/15 hover:bg-sky-600/25 text-sky-700 dark:text-sky-400 border border-sky-500/30 text-xs font-bold cursor-pointer transition" title="استعادة نسخة JSON">
+                        <i class="fa-solid fa-upload"></i>
+                        <span data-i18n="backupImport">استعادة</span>
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <!-- Body Layout: Collapsible Primary Sidebar + Dynamic Content Workspace -->
+        <div class="flex-1 flex relative">
+            <!-- Collapsible Primary Sidebar -->
+            <aside id="primary-sidebar" class="w-64 shrink-0 bg-white dark:bg-sadn-slate border-e border-slate-200 dark:border-sadn-border transition-all duration-200 flex flex-col justify-between z-20">
+                <div class="p-3.5 space-y-3">
+                    <!-- Active User Card -->
+                    <div id="sidebar-user-card" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-sadn-card border border-slate-200 dark:border-sadn-border">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Primary Navigation Menu -->
+                    <nav id="sidebar-nav" class="space-y-1.5">
+                        <!-- Populated by JS -->
+                    </nav>
+                </div>
+
+                <!-- Sidebar Footer Info -->
+                <div class="p-3.5 border-t border-slate-200 dark:border-sadn-border text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span id="sidebar-db-status" class="flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            IndexedDB نشط
+                        </span>
+                        <span id="sidebar-date-display" class="font-mono text-[10px]">2026-12-11</span>
+                    </div>
+                    <p class="truncate">© 2026 سادن للهندسة | Sadn Engineering</p>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main id="main-workspace" class="flex-1 min-w-0 p-4 sm:p-6 space-y-6">
+                <!-- Dynamic View Container -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Dedicated Isolated Print Container (Visible ONLY during @media print) -->
+    <div id="print-mount"></div>
+
+    <!-- Modal Backdrop -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="modal-box" class="w-full max-w-2xl bg-white dark:bg-sadn-card rounded-2xl border border-slate-200 dark:border-sadn-border shadow-2xl overflow-hidden">
+            <!-- Modal content injected dynamically -->
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="auth-overlay" class="hidden"></div>
+    <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS, REFERENCE DATE & I18N DICTIONARY
+        // =========================================================================
+        const TODAY_ISO = '2026-12-11'; // Friday, Dec 11, 2026
+        const DB_NAME = 'SadnEngineeringPortalDB_V51';
+        const DB_VERSION = 1;
+
+        const I18N = {
+            ar: {
+                companyName: 'سادن للهندسة',
+                companySub: 'بوابة العمليات الهندسية والاستكشاف وإدارة الإنتاج',
+                navDashboard: 'لوحة القيادة',
+                navBranches: 'الفروع والأقسام',
+                navReports: 'التقارير الفنية',
+                navProduction: 'الإنتاج',
+                navUsers: 'المستخدمون والصلاحيات',
+                navCloud: 'المزامنة السحابية',
+                subProdEntry: 'إدخال الإنتاج',
+                subProdView: 'عرض الإنتاج',
+                backupExport: 'نسخة JSON',
+                backupImport: 'استعادة',
+                activeRole: 'الصلاحية النشطة',
+                readOnlyBadge: 'وضع القراءة فقط (بيانات العميل معزولة)',
+                visitorEmptyTitle: 'مرحباً بك في بوابة سادن للهندسة',
+                visitorEmptyDesc: 'حسابك حالياً بصلاحية زائر (Visitor). لا توجد بيانات تشغيلية معروضة حفاظاً على سرية المشاريع والعملاء. يرجى التواصل مع الإدارة لتفعيل الصلاحيات.',
+                // Production filters & views
+                periodMonthly: 'التقارير الشهرية',
+                periodWeekly: 'التقارير الأسبوعية',
+                periodCustom: 'تقرير فترة مخصصة',
+                viewDaily: 'حفر يومي',
+                viewBoreholes: 'ملخص آبار',
+                monthLabel: 'الشهر',
+                yearLabel: 'السنة',
+                weekLabel: 'الأسبوع',
+                fromDate: 'من تاريخ',
+                toDate: 'إلى تاريخ',
+                customerLabel: 'العميل',
+                statusLabel: 'حالة البئر',
+                searchLabel: 'بحث (بئر / منطقة)',
+                allOption: 'الكل',
+                statusCompleted: 'مكتمل',
+                statusInProgress: 'قيد الحفر',
+                // KPIs
+                kpiActual: 'إجمالي الإنتاج الفعلي',
+                kpiBillable: 'الأمتار القابلة للمطالبة (مكتمل)',
+                kpiWip: 'أمتار قيد الحفر (WIP)',
+                kpiPeriodDays: 'أيام المدة',
+                kpiProdDays: 'أيام الإنتاج',
+                kpiPeriodAvg: 'متوسط المدة',
+                kpiProdRate: 'معدل الإنتاج',
+                unitMeter: 'متر',
+                unitDay: 'يوم',
+                unitMeterPerDay: 'م/يوم',
+                // Actions
+                btnPrint: 'طباعة التقرير',
+                btnPdf: 'تصدير PDF',
+                btnExcel: 'تصدير Excel',
+                btnSave: 'حفظ السجل',
+                btnUpdate: 'تحديث السجل',
+                btnCancel: 'إلغاء',
+                // Table Headers
+                thIndex: '#',
+                thDate: 'التاريخ',
+                thDay: 'اليوم',
+                thSite: 'الموقع / الفرع',
+                thArea: 'المنطقة',
+                thCustomer: 'العميل',
+                thBorehole: 'رقم البئر',
+                thProdDays: 'أيام الإنتاج',
+                thCuttings: 'فتاتي (m)',
+                thCore: 'كور (m)',
+                thTotal: 'الإجمالي الفعلي (m)',
+                thBillable: 'قابل للمطالبة (m)',
+                thWip: 'قيد الحفر WIP (m)',
+                thStatus: 'الحالة',
+                thNotes: 'ملاحظات',
+                thActions: 'إجراءات',
+                totalRow: 'الإجمالي الكلي'
+            },
+            en: {
+                companyName: 'Sadn Engineering',
+                companySub: 'Engineering Operations, Exploration & Production Portal',
+                navDashboard: 'Dashboard',
+                navBranches: 'Branches & Divisions',
+                navReports: 'Technical Reports',
+                navProduction: 'Production',
+                navUsers: 'Users & Permissions',
+                navCloud: 'Cloud Sync',
+                subProdEntry: 'Production Entry',
+                subProdView: 'Production View',
+                backupExport: 'JSON Backup',
+                backupImport: 'Restore',
+                activeRole: 'Active Role',
+                readOnlyBadge: 'Read-Only Mode (Isolated Client Data)',
+                visitorEmptyTitle: 'Welcome to Sadn Engineering Portal',
+                visitorEmptyDesc: 'Your account is currently in Visitor mode. Operational and client data are hidden for confidentiality. Please contact management to activate permissions.',
+                periodMonthly: 'Monthly Reports',
+                periodWeekly: 'Weekly Reports',
+                periodCustom: 'Custom Period Report',
+                viewDaily: 'Daily Drilling',
+                viewBoreholes: 'Borehole Summary',
+                monthLabel: 'Month',
+                yearLabel: 'Year',
+                weekLabel: 'Week',
+                fromDate: 'From Date',
+                toDate: 'To Date',
+                customerLabel: 'Customer',
+                statusLabel: 'Borehole Status',
+                searchLabel: 'Search (Borehole / Area)',
+                allOption: 'All',
+                statusCompleted: 'Completed',
+                statusInProgress: 'In Progress',
+                kpiActual: 'Total Actual Production',
+                kpiBillable: 'Billable Meters (Completed)',
+                kpiWip: 'Work In Progress (WIP)',
+                kpiPeriodDays: 'Period Days',
+                kpiProdDays: 'Production Days',
+                kpiPeriodAvg: 'Period Average',
+                kpiProdRate: 'Production Rate',
+                unitMeter: 'm',
+                unitDay: 'days',
+                unitMeterPerDay: 'm/day',
+                btnPrint: 'Print Report',
+                btnPdf: 'Export PDF',
+                btnExcel: 'Export Excel',
+                btnSave: 'Save Record',
+                btnUpdate: 'Update Record',
+                btnCancel: 'Cancel',
+                thIndex: '#',
+                thDate: 'Date',
+                thDay: 'Day',
+                thSite: 'Site / Branch',
+                thArea: 'Area',
+                thCustomer: 'Customer',
+                thBorehole: 'Borehole ID',
+                thProdDays: 'Prod. Days',
+                thCuttings: 'Cuttings (m)',
+                thCore: 'Core (m)',
+                thTotal: 'Actual Total (m)',
+                thBillable: 'Billable (m)',
+                thWip: 'WIP (m)',
+                thStatus: 'Status',
+                thNotes: 'Notes',
+                thActions: 'Actions',
+                totalRow: 'Grand Total'
+            },
+            es: {
+                companyName: 'Sadn Engineering',
+                companySub: 'Portal de Operaciones de Ingeniería, Exploración y Producción',
+                navDashboard: 'Panel Principal',
+                navBranches: 'Sucursales y Divisiones',
+                navReports: 'Informes Técnicos',
+                navProduction: 'Producción',
+                navUsers: 'Usuarios y Permisos',
+                navCloud: 'Sincronización en la Nube',
+                subProdEntry: 'Registro de Producción',
+                subProdView: 'Vista de Producción',
+                backupExport: 'Respaldo JSON',
+                backupImport: 'Restaurar',
+                activeRole: 'Rol Activo',
+                readOnlyBadge: 'Modo Solo Lectura (Datos de Cliente Aislados)',
+                visitorEmptyTitle: 'Bienvenido a Sadn Engineering',
+                visitorEmptyDesc: 'Su cuenta está en modo Visitante. Los datos operativos están ocultos por confidencialidad.',
+                periodMonthly: 'Informes Mensuales',
+                periodWeekly: 'Informes Semanales',
+                periodCustom: 'Informe de Período Personalizado',
+                viewDaily: 'Perforación Diaria',
+                viewBoreholes: 'Resumen de Pozos',
+                monthLabel: 'Mes',
+                yearLabel: 'Año',
+                weekLabel: 'Semana',
+                fromDate: 'Desde',
+                toDate: 'Hasta',
+                customerLabel: 'Cliente',
+                statusLabel: 'Estado del Pozo',
+                searchLabel: 'Buscar (Pozo / Área)',
+                allOption: 'Todos',
+                statusCompleted: 'Completado',
+                statusInProgress: 'En Progreso',
+                kpiActual: 'Producción Real Total',
+                kpiBillable: 'Metros Facturables (Completado)',
+                kpiWip: 'En Curso (WIP)',
+                kpiPeriodDays: 'Días del Período',
+                kpiProdDays: 'Días de Producción',
+                kpiPeriodAvg: 'Promedio del Período',
+                kpiProdRate: 'Tasa de Producción',
+                unitMeter: 'm',
+                unitDay: 'días',
+                unitMeterPerDay: 'm/día',
+                btnPrint: 'Imprimir Informe',
+                btnPdf: 'Exportar PDF',
+                btnExcel: 'Exportar Excel',
+                btnSave: 'Guardar Registro',
+                btnUpdate: 'Actualizar Registro',
+                btnCancel: 'Cancelar',
+                thIndex: '#',
+                thDate: 'Fecha',
+                thDay: 'Día',
+                thSite: 'Sitio / Sucursal',
+                thArea: 'Área',
+                thCustomer: 'Cliente',
+                thBorehole: 'Pozo ID',
+                thProdDays: 'Días Prod.',
+                thCuttings: 'Detritos (m)',
+                thCore: 'Núcleo (m)',
+                thTotal: 'Total Real (m)',
+                thBillable: 'Facturable (m)',
+                thWip: 'WIP (m)',
+                thStatus: 'Estado',
+                thNotes: 'Notas',
+                thActions: 'Acciones',
+                totalRow: 'Total General'
+            },
+            de: {
+                companyName: 'Sadn Engineering',
+                companySub: 'Portal für Ingenieurwesen, Exploration & Produktionssteuerung',
+                navDashboard: 'Dashboard',
+                navBranches: 'Niederlassungen & Abteilungen',
+                navReports: 'Technische Berichte',
+                navProduction: 'Produktion',
+                navUsers: 'Benutzer & Rechte',
+                navCloud: 'Cloud-Synchronisierung',
+                subProdEntry: 'Produktionserfassung',
+                subProdView: 'Produktionsansicht',
+                backupExport: 'JSON-Backup',
+                backupImport: 'Wiederherstellen',
+                activeRole: 'Aktive Rolle',
+                readOnlyBadge: 'Schreibgeschützter Modus (Isolierte Kundendaten)',
+                visitorEmptyTitle: 'Willkommen bei Sadn Engineering',
+                visitorEmptyDesc: 'Ihr Konto befindet sich im Besuchermodus. Betriebsdaten sind aus Vertraulichkeitsgründen ausgeblendet.',
+                periodMonthly: 'Monatsberichte',
+                periodWeekly: 'Wochenberichte',
+                periodCustom: 'Benutzerdefinierter Zeitraum',
+                viewDaily: 'Tägliche Bohrung',
+                viewBoreholes: 'Bohrloch-Zusammenfassung',
+                monthLabel: 'Monat',
+                yearLabel: 'Jahr',
+                weekLabel: 'Woche',
+                fromDate: 'Von Datum',
+                toDate: 'Bis Datum',
+                customerLabel: 'Kunde',
+                statusLabel: 'Bohrlochstatus',
+                searchLabel: 'Suche (Bohrloch / Gebiet)',
+                allOption: 'Alle',
+                statusCompleted: 'Abgeschlossen',
+                statusInProgress: 'In Bearbeitung',
+                kpiActual: 'Gesamte Ist-Produktion',
+                kpiBillable: 'Abrechenbare Meter (Abgeschlossen)',
+                kpiWip: 'In Arbeit (WIP)',
+                kpiPeriodDays: 'Zeitraumtage',
+                kpiProdDays: 'Produktionstage',
+                kpiPeriodAvg: 'Zeitraumdurchschnitt',
+                kpiProdRate: 'Produktionsrate',
+                unitMeter: 'm',
+                unitDay: 'Tage',
+                unitMeterPerDay: 'm/Tag',
+                btnPrint: 'Bericht drucken',
+                btnPdf: 'PDF exportieren',
+                btnExcel: 'Excel exportieren',
+                btnSave: 'Eintrag speichern',
+                btnUpdate: 'Aktualisieren',
+                btnCancel: 'Abbrechen',
+                thIndex: '#',
+                thDate: 'Datum',
+                thDay: 'Tag',
+                thSite: 'Standort',
+                thArea: 'Gebiet',
+                thCustomer: 'Kunde',
+                thBorehole: 'Bohrloch-Nr.',
+                thProdDays: 'Prod.-Tage',
+                thCuttings: 'Bohrklein (m)',
+                thCore: 'Kern (m)',
+                thTotal: 'Ist-Gesamt (m)',
+                thBillable: 'Abrechenbar (m)',
+                thWip: 'WIP (m)',
+                thStatus: 'Status',
+                thNotes: 'Notizen',
+                thActions: 'Aktionen',
+                totalRow: 'Gesamtsumme'
+            }
+        };
+
+        const MONTHS_AR = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+        const MONTHS_EN = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        // =========================================================================
+        // 2. INITIAL SEED DATA (Realistic Data for Sadn Engineering)
+        // =========================================================================
+        function getDefaultState() {
+            return {
+                version: '5.1',
+                lang: 'ar',
+                theme: 'dark',
+                sidebarOpen: true,
+                activeTab: 'production', // 'dashboard' | 'branches' | 'reports' | 'production' | 'users' | 'cloud'
+                prodSubTab: 'view',      // 'entry' | 'view'
+                activeUserId: 'usr-webeng',
+
+                // Filters for Production View
+                filters: {
+                    periodMode: 'weekly', // 'monthly' | 'weekly' | 'custom'
+                    viewType: 'boreholes', // 'daily' | 'boreholes'
+                    year: 2026,
+                    month: 12, // 1..12
+                    weekIndex: null, // auto-resolves to current week ending Thursday Dec 17, 2026
+                    fromDate: '2026-11-01',
+                    toDate: '2026-12-11',
+                    customer: 'ALL',
+                    status: 'ALL',
+                    search: ''
+                },
+
+                // Editing state for Production Entry
+                editingProdId: null,
+
+                // 6-Role Users
+                users: [
+                    {
+                        id: 'usr-webeng',
+                        name: 'م. أحمد المنصوري',
+                        role: 'Web.Eng',
+                        roleTitle: 'صاحب الموقع (محصن)',
+                        company: 'سادن للهندسة',
+                        email: 'a.almansoori@sadn-eng.com',
+                        protected: true
+                    },
+                    {
+                        id: 'usr-ownr',
+                        name: 'م. طارق السديري',
+                        role: 'Ownr',
+                        roleTitle: 'المالك التنفيذي',
+                        company: 'سادن للهندسة',
+                        email: 't.alsudairi@sadn-eng.com',
+                        protected: false
+                    },
+                    {
+                        id: 'usr-eng',
+                        name: 'م. خالد العتيبي',
+                        role: 'Sadn. Min.Eng',
+                        roleTitle: 'مدير العمليات والتعدين',
+                        company: 'سادن للهندسة',
+                        email: 'k.alotaibi@sadn-eng.com',
+                        protected: false
+                    },
+                    {
+                        id: 'usr-geo',
+                        name: 'جيولوجي عمر حسن',
+                        role: 'Sadn. Min. Geo',
+                        roleTitle: 'المهندس الجيولوجي المسؤول',
+                        company: 'سادن للهندسة',
+                        email: 'o.hassan@sadn-eng.com',
+                        protected: false
+                    },
+                    {
+                        id: 'usr-cust-wadico',
+                        name: 'أ. محمود شوقي',
+                        role: 'Customer',
+                        roleTitle: 'عميل (شركة واديكو)',
+                        company: 'شركة واديكو',
+                        email: 'm.shawky@wadico-mining.com',
+                        protected: false
+                    },
+                    {
+                        id: 'usr-cust-maaden',
+                        name: 'م. فيصل القحطاني',
+                        role: 'Customer',
+                        roleTitle: 'عميل (شركة معادن الشمال)',
+                        company: 'شركة معادن الشمال',
+                        email: 'f.alqahtani@north-minerals.sa',
+                        protected: false
+                    },
+                    {
+                        id: 'usr-visitor',
+                        name: 'حساب زائر',
+                        role: 'Visitor',
+                        roleTitle: 'زائر (Visitor)',
+                        company: 'غير مصرح',
+                        email: 'guest@sadn-eng.com',
+                        protected: false
+                    }
+                ],
+
+                // Branches & Divisions (Egypt & Saudi Arabia)
+                branches: [
+                    {
+                        id: 'br-eg-aswan',
+                        country: 'مصر',
+                        name: 'فرع أسوان ووادي العلاقي',
+                        division: 'عمليات الحفر الاستكشافي والكور',
+                        manager: 'جيولوجي عمر حسن',
+                        rigsCount: 6,
+                        status: 'نشط'
+                    },
+                    {
+                        id: 'br-eg-cairo',
+                        country: 'مصر',
+                        name: 'معامل القاهرة المركزية',
+                        division: 'تحليل العينات والجيوكيمياء',
+                        manager: 'د. سارة عبد الرحمن',
+                        rigsCount: 2,
+                        status: 'نشط'
+                    },
+                    {
+                        id: 'br-sa-riyadh',
+                        country: 'السعودية',
+                        name: 'المقر الرئيسي - الرياض',
+                        division: 'الإدارة الهندسية والجيوفيزياء',
+                        manager: 'م. خالد العتيبي',
+                        rigsCount: 5,
+                        status: 'نشط'
+                    },
+                    {
+                        id: 'br-sa-tabuk',
+                        country: 'السعودية',
+                        name: 'فرع تبوك والمدينة المنورة',
+                        division: 'استكشاف المعادن النفيسة والأساسية',
+                        manager: 'م. ماجد الحربي',
+                        rigsCount: 4,
+                        status: 'نشط'
+                    },
+                    {
+                        id: 'br-sa-jeddah',
+                        country: 'السعودية',
+                        name: 'فرع جدة والدمام',
+                        division: 'الدراسات الجيوتقنية والآبار',
+                        manager: 'م. سامي الغامدي',
+                        rigsCount: 3,
+                        status: 'نشط'
+                    }
+                ],
+
+                // Technical Reports (Multi-folder & multi-attachment)
+                reports: [
+                    {
+                        id: 'rep-101',
+                        title: 'التقرير الجيولوجي الختامي - قطاع وادي العلاقي (أ - ب)',
+                        folder: 'تقارير الاستكشاف - مصر',
+                        customer: 'شركة واديكو',
+                        author: 'جيولوجي عمر حسن',
+                        date: '2026-11-28',
+                        summary: 'تقييم مكامن الذهب والكوارتز في الآبار BH-WAD-01 حتى BH-WAD-03 مع نتائج تحليل الكور.',
+                        files: [
+                            { name: 'Wadi_Allaqi_Geo_Report.pdf', type: 'PDF', size: '4.2 MB' },
+                            { name: 'Core_Assay_Logs_Nov2026.xlsx', type: 'Excel', size: '1.1 MB' }
+                        ]
+                    },
+                    {
+                        id: 'rep-102',
+                        title: 'دراسة المسح الجيوفيزيائي والآبار الاستكشافية - تبوك',
+                        folder: 'مشاريع السعودية',
+                        customer: 'شركة معادن الشمال',
+                        author: 'م. خالد العتيبي',
+                        date: '2026-12-05',
+                        summary: 'نتائج المقاومة الكهربائية والحفر الفتاتي لمشروع استكشاف النحاس في شمال تبوك.',
+                        files: [
+                            { name: 'Tabuk_Geophysics_2026.pdf', type: 'PDF', size: '6.8 MB' },
+                            { name: 'Borehole_Coordinates.csv', type: 'CSV', size: '340 KB' }
+                        ]
+                    }
+                ],
+
+                // Daily Production Logs (Includes current week Fri Dec 4 - Thu Dec 10, 2026 & Fri Dec 11, 2026 + Nov/Oct 2026)
+                productionLogs: [
+                    // Current Week (Week 50: Fri 2026-12-04 to Thu 2026-12-10)
+                    {
+                        id: 'prd-001',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع ج',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-04',
+                        date: '2026-12-05',
+                        cuttings: 20,
+                        core: 24,
+                        status: 'قيد الحفر',
+                        notes: 'اختراق طبقة كوارتز متوسطة الصلابة - الحفر مستمر'
+                    },
+                    {
+                        id: 'prd-002',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع د',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-05',
+                        date: '2026-12-06',
+                        cuttings: 48,
+                        core: 27,
+                        status: 'مكتمل',
+                        notes: 'الوصول للعمق التصميمي 75م وتسليم البئر للمطالبة'
+                    },
+                    {
+                        id: 'prd-003',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع ج',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-04',
+                        date: '2026-12-08',
+                        cuttings: 18,
+                        core: 22,
+                        status: 'قيد الحفر',
+                        notes: 'استكمال أخذ عينات الكور من عمق 44م إلى 84م'
+                    },
+                    {
+                        id: 'prd-004',
+                        site: 'فرع تبوك والمدينة المنورة',
+                        area: 'تبوك - نطاق الشمال',
+                        customer: 'شركة معادن الشمال',
+                        borehole: 'BH-TBK-11',
+                        date: '2026-12-09',
+                        cuttings: 55,
+                        core: 30,
+                        status: 'مكتمل',
+                        notes: 'اكتمال البئر BH-TBK-11 بنجاح ومطابقة المواصفات'
+                    },
+                    // Week 51 (Current active week starting Friday 2026-12-11 to Thursday 2026-12-17)
+                    {
+                        id: 'prd-005',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع هـ',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-06',
+                        date: '2026-12-11',
+                        cuttings: 32,
+                        core: 18,
+                        status: 'قيد الحفر',
+                        notes: 'بداية الوردية الصباحية ليوم الجمعة - تقدم ممتاز'
+                    },
+                    {
+                        id: 'prd-006',
+                        site: 'فرع تبوك والمدينة المنورة',
+                        area: 'تبوك - نطاق الشرق',
+                        customer: 'شركة معادن الشمال',
+                        borehole: 'BH-TBK-12',
+                        date: '2026-12-11',
+                        cuttings: 40,
+                        core: 25,
+                        status: 'مكتمل',
+                        notes: 'بئر ضحل مكتمل وجاهز للفوترة'
+                    },
+                    // November 2026 Records (to demonstrate multi-month page break separation)
+                    {
+                        id: 'prd-007',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع أ',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-01',
+                        date: '2026-11-12',
+                        cuttings: 60,
+                        core: 35,
+                        status: 'مكتمل',
+                        notes: 'اكتمال البئر الأول في قطاع أ'
+                    },
+                    {
+                        id: 'prd-008',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع ب',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-02',
+                        date: '2026-11-19',
+                        cuttings: 50,
+                        core: 40,
+                        status: 'مكتمل',
+                        notes: 'اكتمال البئر الثاني وتسليم العينات للمعمل'
+                    },
+                    {
+                        id: 'prd-009',
+                        site: 'فرع أسوان ووادي العلاقي',
+                        area: 'وادي العلاقي - قطاع ب',
+                        customer: 'شركة واديكو',
+                        borehole: 'BH-WAD-03',
+                        date: '2026-11-25',
+                        cuttings: 55,
+                        core: 20,
+                        status: 'مكتمل',
+                        notes: 'بئر مكتمل ومعتمد من استشاري شركة واديكو'
+                    },
+                    {
+                        id: 'prd-010',
+                        site: 'فرع تبوك والمدينة المنورة',
+                        area: 'تبوك - نطاق الغرب',
+                        customer: 'شركة معادن الشمال',
+                        borehole: 'BH-TBK-10',
+                        date: '2026-11-27',
+                        cuttings: 45,
+                        core: 35,
+                        status: 'مكتمل',
+                        notes: 'تم تسليم سجل الحفر النهائي'
+                    }
+                ],
+
+                // Cloud Sync Config
+                cloudConfig: {
+                    sheetsUrl: '',
+                    driveFolderId: '',
+                    lastSync: '2026-12-11 13:45'
+                }
+            };
+        }
+
+        let appState = getDefaultState();
+        let isPrintingNow = false;
+
+        // =========================================================================
+        // 3. PERSISTENCE ENGINE (IndexedDB + LocalStorage Fallback)
+        // =========================================================================
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB not supported'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('portalState')) {
+                        db.createObjectStore('portalState', { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveState() {
+            try { localStorage.setItem(DB_NAME + '_prefs', JSON.stringify({ lang: appState.lang, theme: appState.theme, sidebarOpen: appState.sidebarOpen, activeTab: appState.activeTab, prodSubTab: appState.prodSubTab, filters: appState.filters })); } catch (e) {}
+        }
+        async function loadState() {
+            try {
+                const p = JSON.parse(localStorage.getItem(DB_NAME + '_prefs') || 'null');
+                if (p) { Object.assign(appState, p); appState.filters = { ...getDefaultState().filters, ...(p.filters || {}) }; }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 4. DATE & WEEK UTILITIES (Friday -> Thursday, Elapsed Weeks Only)
+        // =========================================================================
+        function parseISODate(isoStr) {
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return new Date(Date.UTC(y, m - 1, d));
+        }
+
+        function formatISODate(dateObj) {
+            const y = dateObj.getUTCFullYear();
+            const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addDaysUTC(dateObj, days) {
+            const copy = new Date(dateObj.getTime());
+            copy.setUTCDate(copy.getUTCDate() + days);
+            return copy;
+        }
+
+        function getDayName(isoStr, lang = appState.lang) {
+            const dt = parseISODate(isoStr);
+            const idx = dt.getUTCDay(); // 0=Sun .. 5=Fri .. 6=Sat
+            return lang === 'ar' ? DAYS_AR[idx] : DAYS_EN[idx];
+        }
+
+        function getDaysInMonth(year, month1to12) {
+            return new Date(Date.UTC(year, month1to12, 0)).getUTCDate();
+        }
+
+        function countDaysInclusive(startISO, endISO) {
+            const s = parseISODate(startISO);
+            const e = parseISODate(endISO);
+            if (e < s) return 0;
+            return Math.floor((e - s) / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        /**
+         * Generates Friday-to-Thursday weeks for a given year,
+         * STRICTLY capped so that no future weeks beyond TODAY_ISO are included.
+         */
+        function getElapsedWeeksForYear(year) {
+            const todayDate = parseISODate(TODAY_ISO);
+            const jan1 = new Date(Date.UTC(year, 0, 1));
+            const dec31 = new Date(Date.UTC(year, 11, 31));
+
+            // Find the Friday on or before Jan 1 (Friday = 5)
+            const dow = jan1.getUTCDay();
+            const diffToFriday = (dow >= 5) ? (dow - 5) : (dow + 2);
+            let currentFri = addDaysUTC(jan1, -diffToFriday);
+
+            const weeks = [];
+            let weekNum = 1;
+
+            while (currentFri <= dec31) {
+                const currentThu = addDaysUTC(currentFri, 6);
+                // Stop if the week starts in the future (after TODAY_ISO)
+                if (currentFri > todayDate) {
+                    break;
+                }
+                weeks.push({
+                    weekNum,
+                    start: formatISODate(currentFri),
+                    end: formatISODate(currentThu),
+                    isCurrent: (todayDate >= currentFri && todayDate <= currentThu)
+                });
+                currentFri = addDaysUTC(currentFri, 7);
+                weekNum++;
+            }
+            return weeks;
+        }
+
+        // =========================================================================
+        // 5. ROLE & ACCESS CONTROL HELPERS
+        // =========================================================================
+        function getCurrentUser() { return window.__me || { id: '', name: '', role: 'Visitor', roleTitle: '', company: '', email: '' }; }
+
+        function canEditProduction() {
+            const role = getCurrentUser().role;
+            return ['Web.Eng', 'Ownr', 'Sadn. Min.Eng', 'Sadn. Min. Geo'].includes(role);
+        }
+
+        function isCustomerRole() {
+            return getCurrentUser().role === 'Customer';
+        }
+
+        function isVisitorRole() {
+            return getCurrentUser().role === 'Visitor';
+        }
+
+        function canManageUsers() {
+            const role = getCurrentUser().role;
+            return role === 'Web.Eng' || role === 'Ownr';
+        }
+
+        // =========================================================================
+        // 6. PRODUCTION FILTERING & KPI CALCULATIONS
+        // =========================================================================
+        function resolveActiveDateRange() {
+            const f = appState.filters;
+            if (f.periodMode === 'monthly') {
+                const days = getDaysInMonth(Number(f.year), Number(f.month));
+                const mStr = String(f.month).padStart(2, '0');
+                return {
+                    start: `${f.year}-${mStr}-01`,
+                    end: `${f.year}-${mStr}-${String(days).padStart(2, '0')}`,
+                    labelAr: `${MONTHS_AR[f.month - 1]} ${f.year}`,
+                    labelEn: `${MONTHS_EN[f.month - 1]} ${f.year}`
+                };
+            }
+            if (f.periodMode === 'weekly') {
+                const weeks = getElapsedWeeksForYear(Number(f.year));
+                if (!weeks.length) {
+                    return { start: TODAY_ISO, end: TODAY_ISO, labelAr: TODAY_ISO, labelEn: TODAY_ISO };
+                }
+                let selectedWeek = weeks.find(w => w.weekNum === Number(f.weekIndex));
+                if (!selectedWeek) {
+                    selectedWeek = weeks.find(w => w.isCurrent) || weeks[weeks.length - 1];
+                    f.weekIndex = selectedWeek.weekNum;
+                }
+                return {
+                    start: selectedWeek.start,
+                    end: selectedWeek.end,
+                    labelAr: `الأسبوع ${selectedWeek.weekNum} (${selectedWeek.start} إلى ${selectedWeek.end})`,
+                    labelEn: `Week ${selectedWeek.weekNum} (${selectedWeek.start} to ${selectedWeek.end})`
+                };
+            }
+            // custom period
+            const s = f.fromDate || '2026-11-01';
+            const e = f.toDate || TODAY_ISO;
+            return {
+                start: s <= e ? s : e,
+                end: s <= e ? e : s,
+                labelAr: `فترة مخصصة (${s} إلى ${e})`,
+                labelEn: `Custom Period (${s} to ${e})`
+            };
+        }
+
+        function getFilteredProductionRecords() {
+            if (isVisitorRole()) return [];
+            const user = getCurrentUser();
+            const f = appState.filters;
+            const range = resolveActiveDateRange();
+            const q = (f.search || '').trim().toLowerCase();
+
+            return appState.productionLogs
+                .filter(item => {
+                    // Strict client isolation
+                    if (user.role === 'Customer' && item.customer !== user.company) {
+                        return false;
+                    }
+                    // Customer dropdown filter (for internal staff)
+                    if (user.role !== 'Customer' && f.customer !== 'ALL' && item.customer !== f.customer) {
+                        return false;
+                    }
+                    // Status filter
+                    if (f.status !== 'ALL' && item.status !== f.status) {
+                        return false;
+                    }
+                    // Date range
+                    if (item.date < range.start || item.date > range.end) {
+                        return false;
+                    }
+                    // Search filter (borehole or area or site)
+                    if (q) {
+                        const hay = `${item.borehole} ${item.area} ${item.site} ${item.customer}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        /**
+         * Aggregates daily records by Borehole ID for the Borehole Summary view.
+         */
+        function aggregateBoreholeSummary(records) {
+            const map = new Map();
+            records.forEach(r => {
+                const total = Number(r.cuttings || 0) + Number(r.core || 0);
+                if (!map.has(r.borehole)) {
+                    map.set(r.borehole, {
+                        borehole: r.borehole,
+                        area: r.area,
+                        customer: r.customer,
+                        site: r.site,
+                        datesSet: new Set(),
+                        cuttings: 0,
+                        core: 0,
+                        total: 0,
+                        status: r.status
+                    });
+                }
+                const entry = map.get(r.borehole);
+                if (total > 0) entry.datesSet.add(r.date);
+                entry.cuttings += Number(r.cuttings || 0);
+                entry.core += Number(r.core || 0);
+                entry.total += total;
+                // If any record marks borehole as completed, treat as completed
+                if (r.status === 'مكتمل') entry.status = 'مكتمل';
+                entry.area = r.area;
+            });
+
+            return Array.from(map.values()).map(b => {
+                const isCompleted = b.status === 'مكتمل';
+                return {
+                    ...b,
+                    prodDays: b.datesSet.size,
+                    billable: isCompleted ? b.total : 0,
+                    wip: isCompleted ? 0 : b.total
+                };
+            });
+        }
+
+        function computeProductionKPIs(records, range) {
+            let totalCuttings = 0;
+            let totalCore = 0;
+            let actualTotal = 0;
+            let billableTotal = 0;
+            let wipTotal = 0;
+            const activeDates = new Set();
+
+            records.forEach(r => {
+                const c = Number(r.cuttings || 0);
+                const k = Number(r.core || 0);
+                const t = c + k;
+                totalCuttings += c;
+                totalCore += k;
+                actualTotal += t;
+                if (r.status === 'مكتمل') {
+                    billableTotal += t;
+                } else {
+                    wipTotal += t;
+                }
+                if (t > 0) activeDates.add(r.date);
+            });
+
+            const periodDays = Math.max(1, countDaysInclusive(range.start, range.end));
+            const prodDays = activeDates.size;
+            const periodAvg = actualTotal / periodDays;
+            const prodRate = prodDays > 0 ? (actualTotal / prodDays) : 0;
+
+            return {
+                totalCuttings,
+                totalCore,
+                actualTotal,
+                billableTotal,
+                wipTotal,
+                periodDays,
+                prodDays,
+                periodAvg: Number(periodAvg.toFixed(2)),
+                prodRate: Number(prodRate.toFixed(2))
+            };
+        }
+
+        // =========================================================================
+        // 7. UNIFIED PRINT, PDF & ARABIC-SAFE EXCEL ENGINE (ONE MONTH PER PAGE)
+        // =========================================================================
+        function groupRecordsByCalendarMonth(records, range) {
+            // Partition records by YYYY-MM so multi-month spans never mix two months on one sheet
+            const groups = new Map();
+            records.forEach(r => {
+                const ym = r.date.slice(0, 7); // YYYY-MM
+                if (!groups.has(ym)) groups.set(ym, []);
+                groups.get(ym).push(r);
+            });
+
+            if (groups.size === 0) {
+                const fallbackYm = range.start.slice(0, 7);
+                groups.set(fallbackYm, []);
+            }
+
+            return Array.from(groups.entries())
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([ym, recs]) => {
+                    const [y, m] = ym.split('-').map(Number);
+                    const daysInM = getDaysInMonth(y, m);
+                    const monthStart = `${ym}-01`;
+                    const monthEnd = `${ym}-${String(daysInM).padStart(2, '0')}`;
+                    const effectiveStart = range.start > monthStart ? range.start : monthStart;
+                    const effectiveEnd = range.end < monthEnd ? range.end : monthEnd;
+
+                    return {
+                        ym,
+                        year: y,
+                        month: m,
+                        monthTitleAr: `${MONTHS_AR[m - 1]} ${y}`,
+                        monthTitleEn: `${MONTHS_EN[m - 1]} ${y}`,
+                        effectiveStart,
+                        effectiveEnd,
+                        records: recs
+                    };
+                });
+        }
+
+        function buildPrintSheetHTML(sheetData, sheetIndex, totalSheets, viewType, isAr) {
+            const kpis = computeProductionKPIs(sheetData.records, {
+                start: sheetData.effectiveStart,
+                end: sheetData.effectiveEnd
+            });
+            const monthHeading = isAr ? sheetData.monthTitleAr : sheetData.monthTitleEn;
+            const user = getCurrentUser();
+            const pageBreakClass = (sheetIndex < totalSheets - 1) ? 'page-break' : '';
+
+            let tableHTML = '';
+
+            if (viewType === 'boreholes') {
+                const bRows = aggregateBoreholeSummary(sheetData.records);
+                tableHTML = `
+                    <table class="print-table" dir="${isAr ? 'rtl' : 'ltr'}">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>${isAr ? 'رقم البئر' : 'Borehole ID'}</th>
+                                <th>${isAr ? 'المنطقة' : 'Area'}</th>
+                                <th>${isAr ? 'العميل' : 'Customer'}</th>
+                                <th>${isAr ? 'أيام الإنتاج' : 'Prod. Days'}</th>
+                                <th>${isAr ? 'فتاتي (m)' : 'Cuttings (m)'}</th>
+                                <th>${isAr ? 'كور (m)' : 'Core (m)'}</th>
+                                <th>${isAr ? 'الإجمالي الفعلي (m)' : 'Actual Total (m)'}</th>
+                                <th>${isAr ? 'قابل للمطالبة (m)' : 'Billable (m)'}</th>
+                                <th>${isAr ? 'قيد الحفر WIP (m)' : 'WIP (m)'}</th>
+                                <th>${isAr ? 'الحالة' : 'Status'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bRows.length === 0 ? `<tr><td colspan="11" style="text-align:center;padding:14px;">${isAr ? 'لا توجد بيانات مسجلة في هذا الشهر' : 'No records in this month'}</td></tr>` : bRows.map((b, idx) => `
+                                <tr>
+                                    <td style="text-align:center;">${idx + 1}</td>
+                                    <td style="font-weight:700;">${b.borehole}</td>
+                                    <td>${b.area}</td>
+                                    <td>${b.customer}</td>
+                                    <td style="text-align:center;">${b.prodDays}</td>
+                                    <td style="text-align:center;">${b.cuttings}</td>
+                                    <td style="text-align:center;">${b.core}</td>
+                                    <td style="text-align:center;font-weight:700;">${b.total}</td>
+                                    <td style="text-align:center;color:#047857;font-weight:700;">${b.billable}</td>
+                                    <td style="text-align:center;color:#0369a1;font-weight:700;">${b.wip}</td>
+                                    <td style="text-align:center;font-weight:700;">${b.status}</td>
+                                </tr>
+                            `).join('')}
+                            <tr class="print-total-row">
+                                <td colspan="4" style="text-align:${isAr ? 'right' : 'left'};">${isAr ? 'إجمالي الشهر' : 'Month Total'} (${monthHeading})</td>
+                                <td style="text-align:center;">${kpis.prodDays}</td>
+                                <td style="text-align:center;">${kpis.totalCuttings}</td>
+                                <td style="text-align:center;">${kpis.totalCore}</td>
+                                <td style="text-align:center;">${kpis.actualTotal}</td>
+                                <td style="text-align:center;">${kpis.billableTotal}</td>
+                                <td style="text-align:center;">${kpis.wipTotal}</td>
+                                <td style="text-align:center;">—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                // Daily drilling table (NO "أيام الشهر" column!)
+                tableHTML = `
+                    <table class="print-table" dir="${isAr ? 'rtl' : 'ltr'}">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>${isAr ? 'التاريخ' : 'Date'}</th>
+                                <th>${isAr ? 'اليوم' : 'Day'}</th>
+                                <th>${isAr ? 'رقم البئر' : 'Borehole ID'}</th>
+                                <th>${isAr ? 'المنطقة' : 'Area'}</th>
+                                <th>${isAr ? 'العميل' : 'Customer'}</th>
+                                <th>${isAr ? 'فتاتي (m)' : 'Cuttings (m)'}</th>
+                                <th>${isAr ? 'كور (m)' : 'Core (m)'}</th>
+                                <th>${isAr ? 'الإجمالي الفعلي (m)' : 'Actual Total (m)'}</th>
+                                <th>${isAr ? 'الحالة' : 'Status'}</th>
+                                <th>${isAr ? 'ملاحظات' : 'Notes'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sheetData.records.length === 0 ? `<tr><td colspan="11" style="text-align:center;padding:14px;">${isAr ? 'لا توجد سجلات حفر في هذا الشهر' : 'No drilling logs in this month'}</td></tr>` : sheetData.records.map((r, idx) => {
+                                const tot = Number(r.cuttings || 0) + Number(r.core || 0);
+                                return `
+                                    <tr>
+                                        <td style="text-align:center;">${idx + 1}</td>
+                                        <td style="white-space:nowrap;">${r.date}</td>
+                                        <td>${getDayName(r.date, isAr ? 'ar' : 'en')}</td>
+                                        <td style="font-weight:700;">${r.borehole}</td>
+                                        <td>${r.area}</td>
+                                        <td>${r.customer}</td>
+                                        <td style="text-align:center;">${r.cuttings}</td>
+                                        <td style="text-align:center;">${r.core}</td>
+                                        <td style="text-align:center;font-weight:700;">${tot}</td>
+                                        <td style="text-align:center;">${r.status}</td>
+                                        <td>${r.notes || '—'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            <tr class="print-total-row">
+                                <td colspan="6" style="text-align:${isAr ? 'right' : 'left'};">${isAr ? 'إجمالي الشهر' : 'Month Total'} (${monthHeading})</td>
+                                <td style="text-align:center;">${kpis.totalCuttings}</td>
+                                <td style="text-align:center;">${kpis.totalCore}</td>
+                                <td style="text-align:center;">${kpis.actualTotal}</td>
+                                <td colspan="2" style="text-align:center;">${isAr ? `مكتمل: ${kpis.billableTotal}م | قيد الحفر: ${kpis.wipTotal}م` : `Billable: ${kpis.billableTotal}m | WIP: ${kpis.wipTotal}m`}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            return `
+                <div class="print-sheet ${pageBreakClass}" dir="${isAr ? 'rtl' : 'ltr'}">
+                    <!-- Report Header -->
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d97706;padding-bottom:8px;margin-bottom:10px;">
+                        <div>
+                            <h1 style="margin:0;font-size:18px;font-weight:900;color:#0f172a;">${isAr ? 'سادن للهندسة — تقرير الإنتاج' : 'Sadn Engineering — Production Report'}</h1>
+                            <p style="margin:2px 0 0 0;font-size:12px;color:#475569;">
+                                ${isAr ? 'الفترة:' : 'Period:'} <strong>${monthHeading}</strong> (${sheetData.effectiveStart} → ${sheetData.effectiveEnd}) |
+                                ${isAr ? 'النوع:' : 'Type:'} <strong>${viewType === 'boreholes' ? (isAr ? 'ملخص آبار' : 'Borehole Summary') : (isAr ? 'حفر يومي' : 'Daily Drilling')}</strong>
+                            </p>
+                        </div>
+                        <div style="text-align:${isAr ? 'left' : 'right'};font-size:11px;color:#334155;">
+                            <div>${isAr ? 'المستخدم:' : 'Prepared by:'} <strong>${user.name}</strong></div>
+                            <div>${isAr ? 'تاريخ الطباعة:' : 'Print Date:'} ${TODAY_ISO} | ${isAr ? `ورقة ${sheetIndex + 1} من ${totalSheets}` : `Sheet ${sheetIndex + 1} of ${totalSheets}`}</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Summary Strip -->
+                    <div style="display:grid;grid-template-columns:repeat(7, 1fr);gap:6px;margin-bottom:8px;font-size:11px;">
+                        <div class="print-kpi-box">
+                            <div style="color:#64748b;">${isAr ? 'الإنتاج الفعلي' : 'Actual Total'}</div>
+                            <div style="font-weight:900;font-size:13px;">${kpis.actualTotal} m</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#047857;">${isAr ? 'قابل للمطالبة' : 'Billable'}</div>
+                            <div style="font-weight:900;font-size:13px;color:#047857;">${kpis.billableTotal} m</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#0369a1;">${isAr ? 'قيد الحفر WIP' : 'WIP'}</div>
+                            <div style="font-weight:900;font-size:13px;color:#0369a1;">${kpis.wipTotal} m</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#64748b;">${isAr ? 'أيام المدة' : 'Period Days'}</div>
+                            <div style="font-weight:900;font-size:13px;">${kpis.periodDays}</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#64748b;">${isAr ? 'أيام الإنتاج' : 'Prod. Days'}</div>
+                            <div style="font-weight:900;font-size:13px;">${kpis.prodDays}</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#64748b;">${isAr ? 'متوسط المدة' : 'Period Avg'}</div>
+                            <div style="font-weight:900;font-size:13px;">${kpis.periodAvg} m/d</div>
+                        </div>
+                        <div class="print-kpi-box">
+                            <div style="color:#64748b;">${isAr ? 'معدل الإنتاج' : 'Prod. Rate'}</div>
+                            <div style="font-weight:900;font-size:13px;">${kpis.prodRate} m/d</div>
+                        </div>
+                    </div>
+
+                    ${tableHTML}
+                </div>
+            `;
+        }
+
+        /**
+         * Single-fire print / PDF trigger with print lock to prevent duplicate print dialogs.
+         */
+        function triggerUnifiedPrint(mode = 'print') {
+            if (isPrintingNow) return;
+            const records = getFilteredProductionRecords();
+            const range = resolveActiveDateRange();
+            const viewType = appState.filters.viewType;
+            const isAr = appState.lang === 'ar';
+
+            const monthSheets = groupRecordsByCalendarMonth(records, range);
+            const mount = document.getElementById('print-mount');
+            mount.innerHTML = monthSheets
+                .map((sheet, idx) => buildPrintSheetHTML(sheet, idx, monthSheets.length, viewType, isAr))
+                .join('');
+
+            isPrintingNow = true;
+            if (mode === 'pdf') {
+                showToast(isAr ? 'جاري فتح نافذة الحفظ كملف PDF (اختر Save as PDF)...' : 'Opening PDF print dialog (choose Save as PDF)...', 'info');
+            }
+
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => {
+                    isPrintingNow = false;
+                }, 800);
+            }, 120);
+        }
+
+        /**
+         * Generates an Arabic-safe RTL Excel (.xls) workbook with live =SUM(...) formulas.
+         */
+        function exportProductionExcel() {
+            const records = getFilteredProductionRecords();
+            const range = resolveActiveDateRange();
+            const viewType = appState.filters.viewType;
+            const isAr = appState.lang === 'ar';
+            const kpis = computeProductionKPIs(records, range);
+
+            let tableRowsXML = '';
+            let headerRowXML = '';
+            let sumFormulaRowXML = '';
+
+            if (viewType === 'boreholes') {
+                const bRows = aggregateBoreholeSummary(records);
+                const startRow = 6; // 1-based Excel row index where data rows start
+                const endRow = Math.max(startRow, startRow + bRows.length - 1);
+
+                headerRowXML = `
+                    <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">
+                        <th>#</th>
+                        <th>${isAr ? 'رقم البئر' : 'Borehole ID'}</th>
+                        <th>${isAr ? 'المنطقة' : 'Area'}</th>
+                        <th>${isAr ? 'العميل' : 'Customer'}</th>
+                        <th>${isAr ? 'أيام الإنتاج' : 'Prod. Days'}</th>
+                        <th>${isAr ? 'فتاتي (m)' : 'Cuttings (m)'}</th>
+                        <th>${isAr ? 'كور (m)' : 'Core (m)'}</th>
+                        <th>${isAr ? 'الإجمالي الفعلي (m)' : 'Actual Total (m)'}</th>
+                        <th>${isAr ? 'قابل للمطالبة (m)' : 'Billable (m)'}</th>
+                        <th>${isAr ? 'قيد الحفر WIP (m)' : 'WIP (m)'}</th>
+                        <th>${isAr ? 'الحالة' : 'Status'}</th>
+                    </tr>
+                `;
+
+                if (bRows.length === 0) {
+                    tableRowsXML = `<tr><td>1</td><td>-</td><td>-</td><td>-</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>-</td></tr>`;
+                } else {
+                    tableRowsXML = bRows.map((b, idx) => {
+                        const rIdx = startRow + idx;
+                        return `
+                            <tr>
+                                <td>${idx + 1}</td>
+                                <td>${b.borehole}</td>
+                                <td>${b.area}</td>
+                                <td>${b.customer}</td>
+                                <td>${b.prodDays}</td>
+                                <td>${b.cuttings}</td>
+                                <td>${b.core}</td>
+                                <td style="font-weight:bold;">=SUM(F${rIdx}:G${rIdx})</td>
+                                <td>${b.billable}</td>
+                                <td>${b.wip}</td>
+                                <td>${b.status}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                sumFormulaRowXML = `
+                    <tr style="background:#fef3c7;font-weight:bold;">
+                        <td colspan="4">${isAr ? 'الإجمالي الكلي (معادلات Excel)' : 'Grand Total (Excel SUM)'}</td>
+                        <td>=SUM(E${startRow}:E${endRow})</td>
+                        <td>=SUM(F${startRow}:F${endRow})</td>
+                        <td>=SUM(G${startRow}:G${endRow})</td>
+                        <td>=SUM(H${startRow}:H${endRow})</td>
+                        <td>=SUM(I${startRow}:I${endRow})</td>
+                        <td>=SUM(J${startRow}:J${endRow})</td>
+                        <td>-</td>
+                    </tr>
+                `;
+            } else {
+                const startRow = 6;
+                const endRow = Math.max(startRow, startRow + records.length - 1);
+
+                headerRowXML = `
+                    <tr style="background:#0f172a;color:#ffffff;font-weight:bold;">
+                        <th>#</th>
+                        <th>${isAr ? 'التاريخ' : 'Date'}</th>
+                        <th>${isAr ? 'اليوم' : 'Day'}</th>
+                        <th>${isAr ? 'رقم البئر' : 'Borehole ID'}</th>
+                        <th>${isAr ? 'المنطقة' : 'Area'}</th>
+                        <th>${isAr ? 'العميل' : 'Customer'}</th>
+                        <th>${isAr ? 'فتاتي (m)' : 'Cuttings (m)'}</th>
+                        <th>${isAr ? 'كور (m)' : 'Core (m)'}</th>
+                        <th>${isAr ? 'الإجمالي الفعلي (m)' : 'Actual Total (m)'}</th>
+                        <th>${isAr ? 'الحالة' : 'Status'}</th>
+                        <th>${isAr ? 'ملاحظات' : 'Notes'}</th>
+                    </tr>
+                `;
+
+                if (records.length === 0) {
+                    tableRowsXML = `<tr><td>1</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>0</td><td>0</td><td>0</td><td>-</td><td>-</td></tr>`;
+                } else {
+                    tableRowsXML = records.map((r, idx) => {
+                        const rIdx = startRow + idx;
+                        return `
+                            <tr>
+                                <td>${idx + 1}</td>
+                                <td>${r.date}</td>
+                                <td>${getDayName(r.date, isAr ? 'ar' : 'en')}</td>
+                                <td>${r.borehole}</td>
+                                <td>${r.area}</td>
+                                <td>${r.customer}</td>
+                                <td>${Number(r.cuttings || 0)}</td>
+                                <td>${Number(r.core || 0)}</td>
+                                <td style="font-weight:bold;">=SUM(G${rIdx}:H${rIdx})</td>
+                                <td>${r.status}</td>
+                                <td>${r.notes || ''}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                sumFormulaRowXML = `
+                    <tr style="background:#fef3c7;font-weight:bold;">
+                        <td colspan="6">${isAr ? 'الإجمالي الكلي (معادلات Excel)' : 'Grand Total (Excel SUM)'}</td>
+                        <td>=SUM(G${startRow}:G${endRow})</td>
+                        <td>=SUM(H${startRow}:H${endRow})</td>
+                        <td>=SUM(I${startRow}:I${endRow})</td>
+                        <td colspan="2">${isAr ? `قابل للمطالبة: ${kpis.billableTotal}م | قيد الحفر: ${kpis.wipTotal}م` : `Billable: ${kpis.billableTotal}m | WIP: ${kpis.wipTotal}m`}</td>
+                    </tr>
+                `;
+            }
+
+            const htmlWorkbook = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:x="urn:schemas-microsoft-com:office:excel"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+                    <style>
+                        body { font-family: 'Cairo', 'Arial', sans-serif; direction: ${isAr ? 'rtl' : 'ltr'}; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
+                    </style>
+                </head>
+                <body dir="${isAr ? 'rtl' : 'ltr'}">
+                    <table>
+                        <tr>
+                            <th colspan="11" style="font-size:16px;background:#f59e0b;color:#0f172a;">
+                                ${isAr ? 'سادن للهندسة — تقرير الإنتاج' : 'Sadn Engineering — Production Report'} (${isAr ? range.labelAr : range.labelEn})
+                            </th>
+                        </tr>
+                        <tr>
+                            <td colspan="11" style="font-weight:bold;background:#f1f5f9;">
+                                ${isAr
+                                    ? `أيام المدة: ${kpis.periodDays} | أيام الإنتاج: ${kpis.prodDays} | متوسط المدة: ${kpis.periodAvg} م/يوم | معدل الإنتاج: ${kpis.prodRate} م/يوم`
+                                    : `Period Days: ${kpis.periodDays} | Prod Days: ${kpis.prodDays} | Period Avg: ${kpis.periodAvg} m/d | Prod Rate: ${kpis.prodRate} m/d`
+                                }
+                            </td>
+                        </tr>
+                        <tr><td colspan="11"></td></tr>
+                        <tr><td colspan="11" style="font-weight:bold;">${viewType === 'boreholes' ? (isAr ? 'ملخص الآبار' : 'Borehole Summary') : (isAr ? 'سجل الحفر اليومي' : 'Daily Drilling Log')}</td></tr>
+                        ${headerRowXML}
+                        ${tableRowsXML}
+                        ${sumFormulaRowXML}
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\uFEFF' + htmlWorkbook], {
+                type: 'application/vnd.ms-excel;charset=utf-8'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sadn_Engineering_Production_${viewType}_${TODAY_ISO}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(isAr ? 'تم تصدير ملف Excel بالعربية مع معادلات الجمع =SUM بنجاح' : 'Arabic-safe Excel file with =SUM formulas exported', 'success');
+        }
+
+        // =========================================================================
+        // 8. UI RENDERERS (SIDEBAR, TOP SUB-NAV, VIEWS)
+        // =========================================================================
+        function t(key) {
+            return (I18N[appState.lang] && I18N[appState.lang][key]) || I18N.ar[key] || key;
+        }
+
+        function renderShell() {
+            const isAr = appState.lang === 'ar';
+            document.documentElement.lang = appState.lang;
+            document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+            // Theme
+            if (appState.theme === 'dark') {
+                document.body.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            } else {
+                document.body.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon';
+            }
+
+            // Brand titles
+            document.getElementById('brand-title').textContent = t('companyName');
+            document.getElementById('brand-subtitle').textContent = t('companySub');
+            document.getElementById('lang-select').value = appState.lang;
+
+            const userSel = document.getElementById('active-user-select');
+            userSel.onchange = null; userSel.disabled = true;
+            userSel.innerHTML = `<option>${escH(getCurrentUser().name)} (${escH(getCurrentUser().role)})</option>`;
+
+            // Sidebar visibility
+            const sidebar = document.getElementById('primary-sidebar');
+            if (appState.sidebarOpen) {
+                sidebar.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('hidden');
+            }
+
+            renderSidebar();
+            renderTopSubNav();
+            renderMainWorkspace();
+        }
+
+        function renderSidebar() {
+            const user = getCurrentUser();
+            const userCard = document.getElementById('sidebar-user-card');
+            userCard.innerHTML = `
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">${t('activeRole')}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">${user.role}</span>
+                </div>
+                <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">${user.name}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${user.roleTitle}</div>
+            `;
+
+            // Primary Sidebar Navigation: ONLY unified top-level items!
+            // "الإنتاج" is a SINGLE unified item here, split into sub-tabs in the top header bar.
+            const navItems = [
+                { id: 'dashboard', icon: 'fa-chart-pie', label: t('navDashboard') },
+                { id: 'branches', icon: 'fa-building', label: t('navBranches') },
+                { id: 'reports', icon: 'fa-folder-open', label: t('navReports') },
+                { id: 'production', icon: 'fa-helmet-safety', label: t('navProduction') },
+                ...(canManageUsers() ? [{ id: 'users', icon: 'fa-users-gear', label: t('navUsers') }] : []),
+                { id: 'cloud', icon: 'fa-cloud-arrow-up', label: t('navCloud') }
+            ];
+
+            const navContainer = document.getElementById('sidebar-nav');
+            navContainer.innerHTML = navItems.map(item => {
+                const active = appState.activeTab === item.id;
+                return `
+                    <button onclick="setActiveTab('${item.id}')"
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition ${
+                            active
+                                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-sadn-card'
+                        }">
+                        <i class="fa-solid ${item.icon} w-5 text-center"></i>
+                        <span class="truncate">${item.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderTopSubNav() {
+            const container = document.getElementById('top-subnav-container');
+            if (isVisitorRole()) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            if (appState.activeTab === 'production') {
+                container.classList.remove('hidden');
+                const allowEntry = canEditProduction();
+                // Ensure customer/read-only role stays on 'view'
+                if (!allowEntry && appState.prodSubTab === 'entry') {
+                    appState.prodSubTab = 'view';
+                }
+
+                container.innerHTML = `
+                    ${allowEntry ? `
+                        <button onclick="setProdSubTab('entry')"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                                appState.prodSubTab === 'entry'
+                                    ? 'bg-amber-500 text-slate-950 shadow-sm'
+                                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                            }">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>${t('subProdEntry')}</span>
+                        </button>
+                    ` : ''}
+                    <button onclick="setProdSubTab('view')"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                            appState.prodSubTab === 'view'
+                                ? 'bg-amber-500 text-slate-950 shadow-sm'
+                                : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                        }">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>${t('subProdView')}</span>
+                    </button>
+                `;
+            } else {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+            }
+        }
+
+        function renderMainWorkspace() {
+            const main = document.getElementById('main-workspace');
+
+            // Visitor Empty Mode
+            if (isVisitorRole()) {
+                main.innerHTML = `
+                    <div class="max-w-xl mx-auto my-12 p-8 rounded-3xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border text-center shadow-lg">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <h2 class="text-xl font-black mb-2">${t('visitorEmptyTitle')}</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">${t('visitorEmptyDesc')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            switch (appState.activeTab) {
+                case 'dashboard':
+                    main.innerHTML = renderDashboardView();
+                    break;
+                case 'branches':
+                    main.innerHTML = renderBranchesView();
+                    break;
+                case 'reports':
+                    main.innerHTML = renderReportsView();
+                    break;
+                case 'production':
+                    main.innerHTML = (appState.prodSubTab === 'entry' && canEditProduction())
+                        ? renderProductionEntryView()
+                        : renderProductionSummaryAndLogsView();
+                    break;
+                case 'users':
+                    main.innerHTML = renderUsersView();
+                    break;
+                case 'cloud':
+                    main.innerHTML = renderCloudSyncView();
+                    break;
+                default:
+                    main.innerHTML = renderProductionSummaryAndLogsView();
+            }
+        }
+
+        // =========================================================================
+        // 9. PRODUCTION MODULE VIEWS (ENTRY SUB-TAB & VIEW SUB-TAB)
+        // =========================================================================
+        function renderProductionEntryView() {
+            const isAr = appState.lang === 'ar';
+            const editingItem = appState.editingProdId
+                ? appState.productionLogs.find(x => x.id === appState.editingProdId)
+                : null;
+
+            const siteOptions = appState.branches.map(b => b.name);
+            const customers = [...new Set([
+                'شركة واديكو',
+                'شركة معادن الشمال',
+                ...appState.productionLogs.map(x => x.customer)
+            ])];
+
+            const defaultDate = editingItem ? editingItem.date : TODAY_ISO;
+            const defaultCuttings = editingItem ? editingItem.cuttings : 0;
+            const defaultCore = editingItem ? editingItem.core : 0;
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+                                <i class="fa-solid fa-pen-to-square text-amber-500"></i>
+                                <span>${isAr ? 'إدخال وتحديث سجلات الإنتاج اليومي' : 'Daily Production Entry & Updates'}</span>
+                            </h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                ${isAr ? 'تسجيل أمتار الحفر الفتاتي والكور وتحديث حالة البئر (قيد الحفر أو مكتمل قابل للمطالبة)' : 'Log cuttings and core drilling meters and update borehole billing status'}
+                            </p>
+                        </div>
+                        <button onclick="setProdSubTab('view')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-sadn-card dark:hover:bg-slate-800 text-xs font-extrabold transition">
+                            <i class="fa-solid fa-chart-line me-1.5 text-amber-500"></i>
+                            ${t('subProdView')}
+                        </button>
+                    </div>
+
+                    <!-- Entry Form Card -->
+                    <form onsubmit="handleSaveProduction(event)" class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Site / Branch -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thSite')}</label>
+                                <select id="inp-prod-site" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-semibold">
+                                    ${siteOptions.map(s => `<option value="${s}" ${editingItem && editingItem.site === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <!-- Area -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thArea')}</label>
+                                <input id="inp-prod-area" type="text" required placeholder="مثال: وادي العلاقي - قطاع ج"
+                                    value="${editingItem ? editingItem.area : ''}"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-semibold" />
+                            </div>
+
+                            <!-- Customer -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thCustomer')}</label>
+                                <input id="inp-prod-customer" list="customer-datalist" required placeholder="اسم العميل"
+                                    value="${editingItem ? editingItem.customer : 'شركة واديكو'}"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-semibold" />
+                                <datalist id="customer-datalist">
+                                    ${customers.map(c => `<option value="${c}"></option>`).join('')}
+                                </datalist>
+                            </div>
+
+                            <!-- Borehole ID -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thBorehole')}</label>
+                                <input id="inp-prod-borehole" type="text" required placeholder="BH-WAD-07"
+                                    value="${editingItem ? editingItem.borehole : ''}"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-bold uppercase" />
+                            </div>
+
+                            <!-- Date -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thDate')}</label>
+                                <input id="inp-prod-date" type="date" required value="${defaultDate}" onchange="updateEntryFormPreview()"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-semibold" />
+                            </div>
+
+                            <!-- Auto Day Name -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thDay')}</label>
+                                <input id="inp-prod-day-preview" type="text" readonly value="${getDayName(defaultDate)}"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-sadn-border text-sm font-bold text-amber-600 dark:text-amber-400" />
+                            </div>
+
+                            <!-- Cuttings -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thCuttings')}</label>
+                                <input id="inp-prod-cuttings" type="number" min="0" step="0.1" required value="${defaultCuttings}" oninput="updateEntryFormPreview()"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-bold" />
+                            </div>
+
+                            <!-- Core -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thCore')}</label>
+                                <input id="inp-prod-core" type="number" min="0" step="0.1" required value="${defaultCore}" oninput="updateEntryFormPreview()"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-bold" />
+                            </div>
+
+                            <!-- Auto Total -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thTotal')}</label>
+                                <input id="inp-prod-total-preview" type="text" readonly value="${Number(defaultCuttings) + Number(defaultCore)} m"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm font-black text-emerald-600 dark:text-emerald-400" />
+                            </div>
+
+                            <!-- Borehole Status -->
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thStatus')}</label>
+                                <select id="inp-prod-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm font-bold">
+                                    <option value="قيد الحفر" ${!editingItem || editingItem.status === 'قيد الحفر' ? 'selected' : ''}>قيد الحفر (WIP)</option>
+                                    <option value="مكتمل" ${editingItem && editingItem.status === 'مكتمل' ? 'selected' : ''}>مكتمل (قابل للمطالبة)</option>
+                                </select>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">${t('thNotes')}</label>
+                                <input id="inp-prod-notes" type="text" placeholder="ملاحظات الجيولوجي أو مهندس الموقع..."
+                                    value="${editingItem ? (editingItem.notes || '') : ''}"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-sadn-border">
+                            ${editingItem ? `
+                                <button type="button" onclick="cancelEditProduction()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+                                    ${t('btnCancel')}
+                                </button>
+                            ` : ''}
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm shadow-md shadow-amber-500/20 transition">
+                                <i class="fa-solid fa-floppy-disk me-1.5"></i>
+                                ${editingItem ? t('btnUpdate') : t('btnSave')}
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Recent Logs Quick Management Table -->
+                    <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                        <h3 class="font-black text-base mb-3">${isAr ? 'آخر السجلات المدخلة (تعديل أو حذف سريع)' : 'Recent Production Logs (Quick Edit/Delete)'}</h3>
+                        <div class="overflow-x-auto">
+                            <table class="sadn-data-table text-start">
+                                <thead class="bg-slate-100 dark:bg-sadn-navy text-slate-700 dark:text-slate-300">
+                                    <tr>
+                                        <th>${t('thDate')}</th>
+                                        <th>${t('thBorehole')}</th>
+                                        <th>${t('thArea')}</th>
+                                        <th>${t('thCustomer')}</th>
+                                        <th>${t('thCuttings')}</th>
+                                        <th>${t('thCore')}</th>
+                                        <th>${t('thTotal')}</th>
+                                        <th>${t('thStatus')}</th>
+                                        <th>${t('thActions')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${[...appState.productionLogs].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 10).map(r => {
+                                        const tot = Number(r.cuttings || 0) + Number(r.core || 0);
+                                        return `
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                                <td class="nowrap-cell font-mono text-xs">${r.date}</td>
+                                                <td class="nowrap-cell font-extrabold text-amber-600 dark:text-amber-400">${r.borehole}</td>
+                                                <td>${r.area}</td>
+                                                <td class="nowrap-cell">${r.customer}</td>
+                                                <td class="nowrap-cell font-bold">${r.cuttings}</td>
+                                                <td class="nowrap-cell font-bold">${r.core}</td>
+                                                <td class="nowrap-cell font-black">${tot}</td>
+                                                <td class="nowrap-cell">
+                                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${
+                                                        r.status === 'مكتمل'
+                                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                                            : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                                                    }">${r.status}</span>
+                                                </td>
+                                                <td class="nowrap-cell">
+                                                    <button onclick="startEditProduction('${r.id}')" class="p-1.5 text-amber-500 hover:bg-amber-500/10 rounded-lg" title="تعديل">
+                                                        <i class="fa-solid fa-pen"></i>
+                                                    </button>
+                                                    <button onclick="deleteProduction('${r.id}')" class="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg" title="حذف">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProductionSummaryAndLogsView() {
+            const isAr = appState.lang === 'ar';
+            const user = getCurrentUser();
+            const f = appState.filters;
+            const range = resolveActiveDateRange();
+            const records = getFilteredProductionRecords();
+            const kpis = computeProductionKPIs(records, range);
+            const weeks = getElapsedWeeksForYear(Number(f.year));
+
+            const uniqueCustomers = [...new Set(appState.productionLogs.map(x => x.customer))];
+
+            // Build Dynamic Period Selector Controls
+            let periodControlsHTML = '';
+            if (f.periodMode === 'monthly') {
+                periodControlsHTML = `
+                    <div>
+                        <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('monthLabel')}</label>
+                        <select onchange="updateFilter('month', Number(this.value))" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold">
+                            ${MONTHS_AR.map((mName, idx) => {
+                                const mNum = idx + 1;
+                                const days = getDaysInMonth(Number(f.year), mNum);
+                                const label = isAr ? `${mName} (${days} يوم)` : `${MONTHS_EN[idx]} (${days}d)`;
+                                return `<option value="${mNum}" ${Number(f.month) === mNum ? 'selected' : ''}>${label}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('yearLabel')}</label>
+                        <select onchange="updateFilter('year', Number(this.value))" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold">
+                            ${[2025, 2026].map(y => `<option value="${y}" ${Number(f.year) === y ? 'selected' : ''}>${y}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            } else if (f.periodMode === 'weekly') {
+                periodControlsHTML = `
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('weekLabel')}</label>
+                        <select onchange="updateFilter('weekIndex', Number(this.value))" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold">
+                            ${weeks.map(w => {
+                                const lbl = isAr
+                                    ? `الأسبوع ${w.weekNum} (${w.start} إلى ${w.end})${w.isCurrent ? ' — الحالي' : ''}`
+                                    : `Week ${w.weekNum} (${w.start} to ${w.end})${w.isCurrent ? ' — Current' : ''}`;
+                                return `<option value="${w.weekNum}" ${Number(f.weekIndex) === w.weekNum ? 'selected' : ''}>${lbl}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+                `;
+            } else {
+                periodControlsHTML = `
+                    <div>
+                        <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('fromDate')}</label>
+                        <input type="date" value="${f.fromDate}" onchange="updateFilter('fromDate', this.value)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('toDate')}</label>
+                        <input type="date" value="${f.toDate}" onchange="updateFilter('toDate', this.value)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold" />
+                    </div>
+                `;
+            }
+
+            // Build Active Table (Either "ملخص آبار" with strict 11-column HTML table alignment, OR "حفر يومي")
+            let activeTableHTML = '';
+            if (f.viewType === 'boreholes') {
+                const bRows = aggregateBoreholeSummary(records);
+                activeTableHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="sadn-data-table text-start">
+                            <thead class="bg-slate-100 dark:bg-sadn-navy text-slate-700 dark:text-slate-300">
+                                <tr>
+                                    <th class="text-center">${t('thIndex')}</th>
+                                    <th>${t('thBorehole')}</th>
+                                    <th>${t('thArea')}</th>
+                                    <th>${t('thCustomer')}</th>
+                                    <th class="text-center">${t('thProdDays')}</th>
+                                    <th class="text-center">${t('thCuttings')}</th>
+                                    <th class="text-center">${t('thCore')}</th>
+                                    <th class="text-center">${t('thTotal')}</th>
+                                    <th class="text-center">${t('thBillable')}</th>
+                                    <th class="text-center">${t('thWip')}</th>
+                                    <th class="text-center">${t('thStatus')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${bRows.length === 0 ? `
+                                    <tr>
+                                        <td colspan="11" class="text-center py-8 text-slate-500 dark:text-slate-400 font-bold">
+                                            ${isAr ? 'لا توجد بيانات مطابقة لمعايير الفلترة المحددة' : 'No records match the selected filters'}
+                                        </td>
+                                    </tr>
+                                ` : bRows.map((b, idx) => `
+                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                        <td class="text-center nowrap-cell font-bold text-slate-500">${idx + 1}</td>
+                                        <td class="nowrap-cell font-black text-amber-600 dark:text-amber-400">${b.borehole}</td>
+                                        <td class="font-semibold">${b.area}</td>
+                                        <td class="nowrap-cell font-semibold">${b.customer}</td>
+                                        <td class="text-center nowrap-cell font-extrabold">${b.prodDays}</td>
+                                        <td class="text-center nowrap-cell font-bold">${b.cuttings}</td>
+                                        <td class="text-center nowrap-cell font-bold">${b.core}</td>
+                                        <td class="text-center nowrap-cell font-black text-slate-900 dark:text-white">${b.total}</td>
+                                        <td class="text-center nowrap-cell font-black text-emerald-600 dark:text-emerald-400">${b.billable}</td>
+                                        <td class="text-center nowrap-cell font-black text-sky-600 dark:text-sky-400">${b.wip}</td>
+                                        <td class="text-center nowrap-cell">
+                                            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap ${
+                                                b.status === 'مكتمل'
+                                                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                                                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+                                            }">${b.status}</span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                            ${bRows.length > 0 ? `
+                                <tfoot class="bg-amber-500/10 font-black border-t-2 border-amber-500/40">
+                                    <tr>
+                                        <td colspan="4" class="text-start">${t('totalRow')}</td>
+                                        <td class="text-center nowrap-cell">${kpis.prodDays}</td>
+                                        <td class="text-center nowrap-cell">${kpis.totalCuttings}</td>
+                                        <td class="text-center nowrap-cell">${kpis.totalCore}</td>
+                                        <td class="text-center nowrap-cell">${kpis.actualTotal}</td>
+                                        <td class="text-center nowrap-cell text-emerald-600 dark:text-emerald-400">${kpis.billableTotal}</td>
+                                        <td class="text-center nowrap-cell text-sky-600 dark:text-sky-400">${kpis.wipTotal}</td>
+                                        <td class="text-center nowrap-cell">—</td>
+                                    </tr>
+                                </tfoot>
+                            ` : ''}
+                        </table>
+                    </div>
+                `;
+            } else {
+                // Daily Drilling Table (NO "أيام الشهر" column)
+                activeTableHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="sadn-data-table text-start">
+                            <thead class="bg-slate-100 dark:bg-sadn-navy text-slate-700 dark:text-slate-300">
+                                <tr>
+                                    <th class="text-center">${t('thIndex')}</th>
+                                    <th>${t('thDate')}</th>
+                                    <th>${t('thDay')}</th>
+                                    <th>${t('thBorehole')}</th>
+                                    <th>${t('thArea')}</th>
+                                    <th>${t('thCustomer')}</th>
+                                    <th class="text-center">${t('thCuttings')}</th>
+                                    <th class="text-center">${t('thCore')}</th>
+                                    <th class="text-center">${t('thTotal')}</th>
+                                    <th class="text-center">${t('thStatus')}</th>
+                                    <th>${t('thNotes')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${records.length === 0 ? `
+                                    <tr>
+                                        <td colspan="11" class="text-center py-8 text-slate-500 dark:text-slate-400 font-bold">
+                                            ${isAr ? 'لا توجد سجلات حفر مطابقة لمعايير الفلترة المحددة' : 'No drilling logs match the selected filters'}
+                                        </td>
+                                    </tr>
+                                ` : records.map((r, idx) => {
+                                    const tot = Number(r.cuttings || 0) + Number(r.core || 0);
+                                    return `
+                                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                            <td class="text-center nowrap-cell font-bold text-slate-500">${idx + 1}</td>
+                                            <td class="nowrap-cell font-mono text-xs">${r.date}</td>
+                                            <td class="nowrap-cell font-semibold">${getDayName(r.date)}</td>
+                                            <td class="nowrap-cell font-black text-amber-600 dark:text-amber-400">${r.borehole}</td>
+                                            <td class="font-semibold">${r.area}</td>
+                                            <td class="nowrap-cell font-semibold">${r.customer}</td>
+                                            <td class="text-center nowrap-cell font-bold">${r.cuttings}</td>
+                                            <td class="text-center nowrap-cell font-bold">${r.core}</td>
+                                            <td class="text-center nowrap-cell font-black text-slate-900 dark:text-white">${tot}</td>
+                                            <td class="text-center nowrap-cell">
+                                                <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap ${
+                                                    r.status === 'مكتمل'
+                                                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                                                        : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
+                                                }">${r.status}</span>
+                                            </td>
+                                            <td class="text-xs text-slate-600 dark:text-slate-300">${r.notes || '—'}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                            ${records.length > 0 ? `
+                                <tfoot class="bg-amber-500/10 font-black border-t-2 border-amber-500/40">
+                                    <tr>
+                                        <td colspan="6" class="text-start">${t('totalRow')}</td>
+                                        <td class="text-center nowrap-cell">${kpis.totalCuttings}</td>
+                                        <td class="text-center nowrap-cell">${kpis.totalCore}</td>
+                                        <td class="text-center nowrap-cell">${kpis.actualTotal}</td>
+                                        <td colspan="2" class="text-start text-xs">
+                                            ${isAr ? `قابل للمطالبة: ${kpis.billableTotal}م | قيد الحفر WIP: ${kpis.wipTotal}م` : `Billable: ${kpis.billableTotal}m | WIP: ${kpis.wipTotal}m`}
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            ` : ''}
+                        </table>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="space-y-5">
+                    <!-- Header Banner -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                                    ${isAr ? 'متابعة وتقارير الإنتاج — سادن للهندسة' : 'Production Analytics & Reports — Sadn Engineering'}
+                                </h1>
+                                ${isCustomerRole() ? `
+                                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                                        <i class="fa-solid fa-eye me-1"></i> ${t('readOnlyBadge')} (${user.company})
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                ${isAr ? 'عند طباعة فترة تمتد لأكثر من شهر يتم فصل كل شهر في ورقة مستقلة تلقائياً' : 'Multi-month printouts automatically split each calendar month onto a separate sheet'}
+                            </p>
+                        </div>
+
+                        <!-- Unified Single-Click Export & Print Actions based on Active Filter -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="triggerUnifiedPrint('print')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm shadow-md shadow-amber-500/20 transition">
+                                <i class="fa-solid fa-print"></i>
+                                <span>${t('btnPrint')}</span>
+                            </button>
+                            <button onclick="triggerUnifiedPrint('pdf')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>${t('btnPdf')}</span>
+                            </button>
+                            <button onclick="exportProductionExcel()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>${t('btnExcel')}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Unified Filter Bar -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-4">
+                        <!-- Top Row: Period Mode Tabs + Report View Type Switch -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-sadn-border">
+                            <!-- Period Mode Switcher (No "(الجمعة - الخميس)" clutter in label) -->
+                            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-sadn-navy p-1 rounded-xl border border-slate-200 dark:border-sadn-border">
+                                <button onclick="updateFilter('periodMode', 'monthly')"
+                                    class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${
+                                        f.periodMode === 'monthly'
+                                            ? 'bg-amber-500 text-slate-950 shadow-sm'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                                    }">${t('periodMonthly')}</button>
+                                <button onclick="updateFilter('periodMode', 'weekly')"
+                                    class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${
+                                        f.periodMode === 'weekly'
+                                            ? 'bg-amber-500 text-slate-950 shadow-sm'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                                    }">${t('periodWeekly')}</button>
+                                <button onclick="updateFilter('periodMode', 'custom')"
+                                    class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${
+                                        f.periodMode === 'custom'
+                                            ? 'bg-amber-500 text-slate-950 shadow-sm'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                                    }">${t('periodCustom')}</button>
+                            </div>
+
+                            <!-- View Type Switcher: Daily Drilling vs Borehole Summary -->
+                            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-sadn-navy p-1 rounded-xl border border-slate-200 dark:border-sadn-border">
+                                <button onclick="updateFilter('viewType', 'boreholes')"
+                                    class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${
+                                        f.viewType === 'boreholes'
+                                            ? 'bg-sky-500 text-slate-950 shadow-sm'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                                    }">
+                                    <i class="fa-solid fa-layer-group me-1"></i> ${t('viewBoreholes')}
+                                </button>
+                                <button onclick="updateFilter('viewType', 'daily')"
+                                    class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${
+                                        f.viewType === 'daily'
+                                            ? 'bg-sky-500 text-slate-950 shadow-sm'
+                                            : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-sadn-card'
+                                    }">
+                                    <i class="fa-solid fa-calendar-day me-1"></i> ${t('viewDaily')}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Dynamic Date Inputs + Customer + Status + Search -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            ${periodControlsHTML}
+
+                            <!-- Customer Filter (Locked to own company for Customer role) -->
+                            <div>
+                                <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('customerLabel')}</label>
+                                ${isCustomerRole() ? `
+                                    <input type="text" readonly value="${user.company}" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-sadn-border text-xs font-extrabold text-amber-500" />
+                                ` : `
+                                    <select onchange="updateFilter('customer', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold">
+                                        <option value="ALL" ${f.customer === 'ALL' ? 'selected' : ''}>${t('allOption')}</option>
+                                        ${uniqueCustomers.map(c => `<option value="${c}" ${f.customer === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                    </select>
+                                `}
+                            </div>
+
+                            <!-- Borehole Status -->
+                            <div>
+                                <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('statusLabel')}</label>
+                                <select onchange="updateFilter('status', this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-extrabold">
+                                    <option value="ALL" ${f.status === 'ALL' ? 'selected' : ''}>${t('allOption')}</option>
+                                    <option value="مكتمل" ${f.status === 'مكتمل' ? 'selected' : ''}>${t('statusCompleted')}</option>
+                                    <option value="قيد الحفر" ${f.status === 'قيد الحفر' ? 'selected' : ''}>${t('statusInProgress')}</option>
+                                </select>
+                            </div>
+
+                            <!-- Search -->
+                            <div>
+                                <label class="block text-[11px] font-bold mb-1 text-slate-500 dark:text-slate-400">${t('searchLabel')}</label>
+                                <input type="text" value="${f.search}" oninput="updateFilter('search', this.value, false)" placeholder="BH-WAD-04..."
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-xs font-semibold" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7 KPI Cards: Actual, Billable, WIP, Period Days, Production Days, Period Avg, Production Rate -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t('kpiActual')}</div>
+                            <div class="text-xl font-black text-slate-900 dark:text-white mt-1">${kpis.actualTotal} <span class="text-xs font-bold">${t('unitMeter')}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${isAr ? `فتاتي: ${kpis.totalCuttings} | كور: ${kpis.totalCore}` : `Cut: ${kpis.totalCuttings} | Core: ${kpis.totalCore}`}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 shadow-sm">
+                            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${t('kpiBillable')}</div>
+                            <div class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">${kpis.billableTotal} <span class="text-xs font-bold">${t('unitMeter')}</span></div>
+                            <div class="text-[10px] text-emerald-700/70 dark:text-emerald-300/70 mt-0.5">${isAr ? 'آبار مكتملة جاهزة للفوترة' : 'Completed boreholes'}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 shadow-sm">
+                            <div class="text-[11px] font-bold text-sky-700 dark:text-sky-400">${t('kpiWip')}</div>
+                            <div class="text-xl font-black text-sky-600 dark:text-sky-400 mt-1">${kpis.wipTotal} <span class="text-xs font-bold">${t('unitMeter')}</span></div>
+                            <div class="text-[10px] text-sky-700/70 dark:text-sky-300/70 mt-0.5">${isAr ? 'آبار لم تكتمل بعد' : 'Active boreholes'}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t('kpiPeriodDays')}</div>
+                            <div class="text-xl font-black text-slate-900 dark:text-white mt-1">${kpis.periodDays} <span class="text-xs font-bold">${t('unitDay')}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${isAr ? 'إجمالي أيام الفترة' : 'Calendar span'}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t('kpiProdDays')}</div>
+                            <div class="text-xl font-black text-amber-600 dark:text-amber-400 mt-1">${kpis.prodDays} <span class="text-xs font-bold">${t('unitDay')}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${isAr ? 'أيام الحفر الفعلية' : 'Days with drilling'}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${t('kpiPeriodAvg')}</div>
+                            <div class="text-xl font-black text-slate-900 dark:text-white mt-1">${kpis.periodAvg} <span class="text-xs font-bold">${t('unitMeterPerDay')}</span></div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${isAr ? 'الإنتاج ÷ أيام المدة' : 'Total ÷ Period days'}</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 shadow-sm">
+                            <div class="text-[11px] font-bold text-amber-700 dark:text-amber-400">${t('kpiProdRate')}</div>
+                            <div class="text-xl font-black text-amber-600 dark:text-amber-400 mt-1">${kpis.prodRate} <span class="text-xs font-bold">${t('unitMeterPerDay')}</span></div>
+                            <div class="text-[10px] text-amber-700/70 dark:text-amber-300/70 mt-0.5">${isAr ? 'الإنتاج ÷ أيام العمل' : 'Total ÷ Prod. days'}</div>
+                        </div>
+                    </div>
+
+                    <!-- Data Display Card -->
+                    <div id="production-data-card" class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                                ${f.viewType === 'boreholes' ? t('viewBoreholes') : t('viewDaily')} —
+                                <span class="text-amber-500">${isAr ? range.labelAr : range.labelEn}</span>
+                            </h2>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                                ${isAr ? `عدد السجلات: ${records.length}` : `Records: ${records.length}`}
+                            </span>
+                        </div>
+                        ${activeTableHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 10. OTHER MODULE VIEWS (DASHBOARD, BRANCHES, REPORTS, USERS, CLOUD)
+        // =========================================================================
+        function renderDashboardView() {
+            const isAr = appState.lang === 'ar';
+            const records = isCustomerRole()
+                ? appState.productionLogs.filter(r => r.customer === getCurrentUser().company)
+                : appState.productionLogs;
+            const totalMeters = records.reduce((s, r) => s + Number(r.cuttings || 0) + Number(r.core || 0), 0);
+            const completedMeters = records.filter(r => r.status === 'مكتمل').reduce((s, r) => s + Number(r.cuttings || 0) + Number(r.core || 0), 0);
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-black">${t('navDashboard')} — ${t('companyName')}</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${isAr ? 'نظرة تنفيذية شاملة على عمليات الاستكشاف والحفر والتقارير' : 'Executive overview of exploration, drilling operations, and reports'}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-xs font-bold text-slate-500">${isAr ? 'إجمالي الأمتار التراكمية' : 'Cumulative Meters'}</div>
+                            <div class="text-2xl font-black text-amber-500 mt-2">${totalMeters} m</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-xs font-bold text-slate-500">${isAr ? 'الأمتار المكتملة (للمطالبة)' : 'Completed Billable Meters'}</div>
+                            <div class="text-2xl font-black text-emerald-500 mt-2">${completedMeters} m</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-xs font-bold text-slate-500">${isAr ? 'الفروع والمواقع النشطة' : 'Active Branches & Sites'}</div>
+                            <div class="text-2xl font-black text-sky-500 mt-2">${appState.branches.length}</div>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm">
+                            <div class="text-xs font-bold text-slate-500">${isAr ? 'التقارير الفنية المعتمدة' : 'Technical Reports'}</div>
+                            <div class="text-2xl font-black text-purple-500 mt-2">${appState.reports.length}</div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-black text-base">${isAr ? 'الوصول السريع إلى نظام الإنتاج والتقارير' : 'Quick Access to Production & Reports'}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${isAr ? 'متابعة ملخص الآبار والحفر اليومي وتصدير التقارير المطبوعة وملفات Excel' : 'Monitor borehole summaries, daily drilling logs, and export print/Excel reports'}</p>
+                        </div>
+                        <button onclick="setActiveTab('production')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm transition">
+                            ${t('navProduction')} <i class="fa-solid fa-arrow-left ms-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBranchesView() {
+            const isAr = appState.lang === 'ar';
+            return `
+                <div class="space-y-5">
+                    <div>
+                        <h1 class="text-2xl font-black">${t('navBranches')}</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${isAr ? 'فروع ومواقع سادن للهندسة في مصر والمملكة العربية السعودية' : 'Sadn Engineering branches across Egypt and Saudi Arabia'}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${appState.branches.map(b => `
+                            <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400">${b.country}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500">${b.status}</span>
+                                </div>
+                                <h3 class="font-black text-base">${b.name}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">${b.division}</p>
+                                <div class="pt-2 border-t border-slate-200 dark:border-sadn-border flex items-center justify-between text-xs">
+                                    <span><i class="fa-solid fa-user-tie me-1 text-amber-500"></i> ${b.manager}</span>
+                                    <span class="font-bold">${b.rigsCount} ${isAr ? 'حفارات' : 'Rigs'}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReportsView() {
+            const isAr = appState.lang === 'ar';
+            const user = getCurrentUser();
+            const visibleReports = isCustomerRole()
+                ? appState.reports.filter(r => r.customer === user.company)
+                : appState.reports;
+
+            return `
+                <div class="space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h1 class="text-2xl font-black">${t('navReports')}</h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${isAr ? 'الأرشيف الهندسي والجيولوجي متعدد المجلدات والمرفقات' : 'Multi-folder engineering and geological report archive'}</p>
+                        </div>
+                        ${canEditProduction() ? `
+                            <button onclick="openNewReportModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm">
+                                <i class="fa-solid fa-plus me-1.5"></i> ${isAr ? 'إضافة تقرير فني' : 'Add Technical Report'}
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${visibleReports.map(rep => `
+                            <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-3">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold">
+                                        <i class="fa-solid fa-folder me-1"></i> ${rep.folder}
+                                    </span>
+                                    <span class="font-mono text-slate-400">${rep.date}</span>
+                                </div>
+                                <h3 class="font-black text-base">${rep.title}</h3>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${rep.summary || ''}</p>
+                                <div class="text-xs text-slate-500">
+                                    <span>${isAr ? 'العميل:' : 'Customer:'} <strong>${rep.customer}</strong></span> |
+                                    <span>${isAr ? 'إعداد:' : 'Author:'} <strong>${rep.author}</strong></span>
+                                </div>
+                                <div class="pt-2 border-t border-slate-200 dark:border-sadn-border flex flex-wrap gap-2">
+                                    ${(rep.files || []).map(f => `
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-sadn-navy text-xs font-bold">
+                                            <i class="fa-solid fa-paperclip text-amber-500"></i> ${f.name} (${f.size})
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderUsersView() {
+            setTimeout(loadUsersTable, 0);
+            return `<div class="space-y-5"><div><h1 class="text-2xl font-black">${t('navUsers')}</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">كل مستخدم جديد يسجّل كزائر. يمكنك ترقية من هم أدنى منك فقط، وإلى رتبة لا تعلو رتبتك.</p></div>
+              <div id="users-box" class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm overflow-x-auto">جارٍ التحميل…</div></div>`;
+        }
+
+        function renderCloudSyncView() {
+            const isAr = appState.lang === 'ar';
+            return `
+                <div class="max-w-2xl space-y-5">
+                    <div>
+                        <h1 class="text-2xl font-black">${t('navCloud')}</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${isAr ? 'ربط جداول الإنتاج والتقارير مع Google Sheets و Google Drive' : 'Sync production logs and reports with Google Sheets & Google Drive'}</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-sadn-card border border-slate-200 dark:border-sadn-border shadow-sm space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5">Google Sheets Webhook / Script URL</label>
+                            <input id="inp-cloud-sheets" type="url" value="${appState.cloudConfig.sheetsUrl}" placeholder="https://script.google.com/macros/s/..."
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5">Google Drive Folder ID</label>
+                            <input id="inp-cloud-drive" type="text" value="${appState.cloudConfig.driveFolderId}" placeholder="1A2B3C4D5E6F..."
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                        </div>
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs text-slate-400">${isAr ? 'آخر مزامنة:' : 'Last Sync:'} ${appState.cloudConfig.lastSync}</span>
+                            <button onclick="saveCloudConfig()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm">
+                                ${isAr ? 'حفظ ومزامنة الآن' : 'Save & Sync Now'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 11. EVENT HANDLERS & CRUD ACTIONS
+        // =========================================================================
+        function toggleSidebar() {
+            appState.sidebarOpen = !appState.sidebarOpen;
+            saveState();
+            renderShell();
+        }
+
+        function setActiveTab(tabId) {
+            appState.activeTab = tabId;
+            saveState();
+            renderShell();
+        }
+
+        function setProdSubTab(subTab) {
+            appState.prodSubTab = subTab;
+            if (subTab === 'entry') appState.editingProdId = null;
+            saveState();
+            renderShell();
+        }
+
+        function switchActiveUser(userId) {
+            appState.activeUserId = userId;
+            if (isCustomerRole()) {
+                appState.prodSubTab = 'view';
+            }
+            saveState();
+            renderShell();
+        }
+
+        function setLanguage(lang) {
+            appState.lang = lang;
+            saveState();
+            renderShell();
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            saveState();
+            renderShell();
+        }
+
+        function updateFilter(key, value, fullRender = true) {
+            appState.filters[key] = value;
+            if (key === 'year' && appState.filters.periodMode === 'weekly') {
+                const weeks = getElapsedWeeksForYear(Number(value));
+                const cur = weeks.find(w => w.isCurrent) || weeks[weeks.length - 1];
+                appState.filters.weekIndex = cur ? cur.weekNum : 1;
+            }
+            saveState();
+            if (fullRender) {
+                renderMainWorkspace();
+            } else {
+                // Smooth search input update without losing focus
+                const activeEl = document.activeElement;
+                const selStart = activeEl ? activeEl.selectionStart : null;
+                renderMainWorkspace();
+                const newSearch = document.querySelector('input[placeholder="BH-WAD-04..."]');
+                if (newSearch && selStart !== null) {
+                    newSearch.focus();
+                    newSearch.setSelectionRange(selStart, selStart);
+                }
+            }
+        }
+
+        function updateEntryFormPreview() {
+            const dInp = document.getElementById('inp-prod-date');
+            const cInp = document.getElementById('inp-prod-cuttings');
+            const kInp = document.getElementById('inp-prod-core');
+            const dayOut = document.getElementById('inp-prod-day-preview');
+            const totOut = document.getElementById('inp-prod-total-preview');
+
+            if (dInp && dayOut) dayOut.value = getDayName(dInp.value);
+            if (cInp && kInp && totOut) {
+                const sum = (Number(cInp.value || 0) + Number(kInp.value || 0));
+                totOut.value = `${sum} m`;
+            }
+        }
+
+        function handleSaveProduction(e) {
+            e.preventDefault();
+            if (!canEditProduction()) return;
+
+            const record = {
+                id: appState.editingProdId || ('prd-' + Date.now()),
+                site: document.getElementById('inp-prod-site').value,
+                area: document.getElementById('inp-prod-area').value.trim(),
+                customer: document.getElementById('inp-prod-customer').value.trim(),
+                borehole: document.getElementById('inp-prod-borehole').value.trim().toUpperCase(),
+                date: document.getElementById('inp-prod-date').value,
+                cuttings: Number(document.getElementById('inp-prod-cuttings').value || 0),
+                core: Number(document.getElementById('inp-prod-core').value || 0),
+                status: document.getElementById('inp-prod-status').value,
+                notes: document.getElementById('inp-prod-notes').value.trim()
+            };
+
+            if (appState.editingProdId) {
+                const idx = appState.productionLogs.findIndex(x => x.id === appState.editingProdId);
+                if (idx !== -1) appState.productionLogs[idx] = record;
+                appState.editingProdId = null;
+                showToast(appState.lang === 'ar' ? 'تم تحديث سجل الإنتاج بنجاح' : 'Production record updated', 'success');
+            } else {
+                appState.productionLogs.push(record);
+                showToast(appState.lang === 'ar' ? 'تم حفظ سجل الإنتاج بنجاح' : 'Production record saved', 'success');
+            }
+
+            dbSave('production_logs', record, record.customer);
+            saveState();
+            renderMainWorkspace();
+        }
+
+        function startEditProduction(id) {
+            appState.editingProdId = id;
+            appState.prodSubTab = 'entry';
+            renderShell();
+        }
+
+        function cancelEditProduction() {
+            appState.editingProdId = null;
+            renderMainWorkspace();
+        }
+
+        function deleteProduction(id) {
+            if (!canEditProduction()) return;
+            appState.productionLogs = appState.productionLogs.filter(x => x.id !== id);
+            dbDelete('production_logs', id);
+            if (appState.editingProdId === id) appState.editingProdId = null;
+            saveState();
+            renderMainWorkspace();
+            showToast(appState.lang === 'ar' ? 'تم حذف السجل' : 'Record deleted', 'info');
+        }
+
+        function openNewReportModal() {
+            const isAr = appState.lang === 'ar';
+            const backdrop = document.getElementById('modal-backdrop');
+            const box = document.getElementById('modal-box');
+            box.innerHTML = `
+                <div class="p-5 border-b border-slate-200 dark:border-sadn-border flex items-center justify-between">
+                    <h3 class="font-black text-base">${isAr ? 'إضافة تقرير فني جديد' : 'Add New Technical Report'}</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <form onsubmit="handleAddReport(event)" class="p-5 space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">${isAr ? 'عنوان التقرير' : 'Report Title'}</label>
+                        <input id="rep-title" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">${isAr ? 'المجلد' : 'Folder'}</label>
+                            <input id="rep-folder" required value="تقارير الاستكشاف - مصر" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">${isAr ? 'العميل' : 'Customer'}</label>
+                            <input id="rep-customer" required value="شركة واديكو" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">${isAr ? 'ملخص تنفيذي' : 'Summary'}</label>
+                        <textarea id="rep-summary" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-sadn-navy border border-slate-300 dark:border-sadn-border text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">${t('btnCancel')}</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">${t('btnSave')}</button>
+                    </div>
+                </form>
+            `;
+            backdrop.classList.remove('hidden');
+        }
+
+        function handleAddReport(e) {
+            e.preventDefault();
+            const title = document.getElementById('rep-title').value.trim();
+            if (appState.reports.some(r => r.title === title)) {
+                showToast(appState.lang === 'ar' ? 'يوجد تقرير بنفس العنوان بالفعل!' : 'A report with this title already exists!', 'error');
+                return;
+            }
+            appState.reports.unshift({
+                id: 'rep-' + Date.now(),
+                title,
+                folder: document.getElementById('rep-folder').value.trim(),
+                customer: document.getElementById('rep-customer').value.trim(),
+                author: getCurrentUser().name,
+                date: TODAY_ISO,
+                summary: document.getElementById('rep-summary').value.trim(),
+                files: [{ name: 'Technical_Attachment.pdf', type: 'PDF', size: '2.4 MB' }]
+            });
+            dbSave('reports', appState.reports[0], appState.reports[0].customer);
+            saveState();
+            closeModal();
+            renderMainWorkspace();
+            showToast(appState.lang === 'ar' ? 'تمت إضافة التقرير بنجاح' : 'Report added successfully', 'success');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        function saveCloudConfig() {
+            appState.cloudConfig.sheetsUrl = document.getElementById('inp-cloud-sheets').value.trim();
+            appState.cloudConfig.driveFolderId = document.getElementById('inp-cloud-drive').value.trim();
+            appState.cloudConfig.lastSync = `${TODAY_ISO} 14:40`;
+            saveState();
+            renderMainWorkspace();
+            showToast(appState.lang === 'ar' ? 'تم حفظ إعدادات المزامنة السحابية' : 'Cloud sync settings saved', 'success');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sadn_Engineering_Backup_${TODAY_ISO}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(appState.lang === 'ar' ? 'تم تصدير النسخة الاحتياطية JSON' : 'JSON backup exported', 'success');
+        }
+
+        function importBackupJSON(event) {
+            showToast('الاستعادة من ملف غير متاحة؛ البيانات محفوظة في قاعدة البيانات', 'error');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
+            };
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-extrabold transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 12. INITIALIZATION
+        // =========================================================================
+        // =========================================================================
+        // SUPABASE: المصادقة + الرتب + البيانات
+        // =========================================================================
+        const SB_URL = 'https://bkplimsdvzzsieocnqny.supabase.co';
+        const SB_KEY = 'sb_publishable_mx_BGpz9ygCLk2sp2s9VOg_uUiyZK2G';
+        const sb = supabase.createClient(SB_URL, SB_KEY);
+        const RANK = { 'Web.Eng': 1, 'Ownr': 2, 'Sadn. Min.Eng': 3, 'Sadn. Min. Geo': 4, 'Customer': 5, 'Visitor': 6 };
+        const ROLE_TITLES = { 'Web.Eng': 'مهندس الموقع', 'Ownr': 'المالك', 'Sadn. Min.Eng': 'مهندس التعدين', 'Sadn. Min. Geo': 'جيولوجي التعدين', 'Customer': 'العميل', 'Visitor': 'زائر' };
+        const rankOf = r => RANK[r] || 6;
+        const escH = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        async function dbSave(tb, rec, customer) {
+            const row = { id: rec.id, data: rec };
+            if (tb !== 'branches') row.customer = customer || null;
+            const { error } = await sb.from(tb).upsert(row);
+            if (error) { showToast('فشل الحفظ في قاعدة البيانات: ' + error.message, 'error'); await loadData(); renderShell(); }
+        }
+        async function dbDelete(tb, id) {
+            const { error } = await sb.from(tb).delete().eq('id', id);
+            if (error) { showToast('فشل الحذف: ' + error.message, 'error'); await loadData(); renderShell(); }
+        }
+        async function loadData() {
+            const [a, b, c] = await Promise.all([sb.from('production_logs').select('data'), sb.from('branches').select('data'), sb.from('reports').select('data')]);
+            const err = a.error || b.error || c.error;
+            if (err) showToast('تعذر تحميل البيانات: ' + err.message, 'error');
+            appState.productionLogs = (a.data || []).map(r => r.data);
+            appState.branches = (b.data || []).map(r => r.data);
+            appState.reports = (c.data || []).map(r => r.data).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+        }
+
+        function showAuth(msg, mode) {
+            mode = mode || 'login';
+            const o = document.getElementById('auth-overlay');
+            o.className = 'fixed inset-0 z-[100] bg-sadn-navy text-white flex items-center justify-center p-4';
+            const inp = 'w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm mb-3 text-white';
+            o.innerHTML = `<div class="w-full max-w-sm p-7 rounded-3xl bg-sadn-card border border-sadn-border" dir="rtl">
+              <h1 class="text-xl font-black text-amber-500 mb-1">سادن للهندسة</h1>
+              <p class="text-xs text-slate-400 mb-5">${mode === 'register' ? 'إنشاء حساب جديد (يبدأ كزائر)' : mode === 'forgot' ? 'استعادة كلمة المرور' : 'تسجيل الدخول'}</p>
+              ${msg ? `<div class="mb-3 text-xs p-2 rounded-lg bg-amber-500/15 text-amber-400">${escH(msg)}</div>` : ''}
+              ${mode === 'register' ? `<input id="a-name" class="${inp}" placeholder="الاسم الكامل">` : ''}
+              <input id="a-email" type="email" class="${inp}" placeholder="البريد الإلكتروني">
+              ${mode !== 'forgot' ? `<input id="a-pass" type="password" class="${inp}" placeholder="كلمة المرور (8 أحرف على الأقل)">` : ''}
+              ${mode === 'register' ? `<input id="a-pass2" type="password" class="${inp}" placeholder="تأكيد كلمة المرور">` : ''}
+              <button id="a-go" onclick="authSubmit('${mode}')" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">${mode === 'register' ? 'إنشاء الحساب' : mode === 'forgot' ? 'إرسال الرابط' : 'دخول'}</button>
+              <div class="flex justify-between mt-4 text-xs text-slate-400">
+                ${mode === 'login' ? `<a href="#" onclick="showAuth('', 'register');return false">إنشاء حساب</a><a href="#" onclick="showAuth('', 'forgot');return false">نسيت كلمة المرور؟</a>` : `<a href="#" onclick="showAuth('', 'login');return false">العودة لتسجيل الدخول</a>`}
+              </div></div>`;
+        }
+        async function authSubmit(mode) {
+            const v = id => (document.getElementById(id) || {}).value || '';
+            const email = v('a-email').trim(), pass = v('a-pass'), btn = document.getElementById('a-go');
+            if (!email) return showAuth('أدخل البريد الإلكتروني', mode);
+            btn.disabled = true;
+            if (mode === 'login') {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+                if (error) return showAuth('بيانات الدخول غير صحيحة', 'login');
+                await enterApp(data.user);
+            } else if (mode === 'register') {
+                const name = v('a-name').trim();
+                if (!name) return showAuth('أدخل الاسم', mode);
+                if (pass.length < 8) return showAuth('كلمة المرور قصيرة', mode);
+                if (pass !== v('a-pass2')) return showAuth('كلمتا المرور غير متطابقتين', mode);
+                const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { full_name: name } } });
+                if (error) return showAuth(error.message, mode);
+                if (data.session) await enterApp(data.user);
+                else showAuth('تم إنشاء الحساب. أكّد بريدك ثم سجّل الدخول، وستبدأ كزائر حتى تتم ترقيتك.', 'login');
+            } else {
+                const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+                showAuth(error ? error.message : 'إن كان البريد مسجلاً فقد أُرسل رابط الاستعادة', 'login');
+            }
+        }
+        async function doLogout() { await sb.auth.signOut(); window.__me = null; showAuth('تم تسجيل الخروج'); }
+
+        async function enterApp(user) {
+            const { data: p } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+            if (!p) { await sb.auth.signOut(); return showAuth('لم يُعثر على ملف المستخدم. شغّل ملف 02_hierarchy.sql أولاً.'); }
+            window.__me = { id: p.id, name: p.full_name || p.email, role: p.role, roleTitle: ROLE_TITLES[p.role] || p.role, company: p.company || '', email: p.email };
+            appState.activeUserId = p.id; appState.users = [window.__me];
+            await loadData();
+            document.getElementById('auth-overlay').className = 'hidden';
+            const weeks = getElapsedWeeksForYear(Number(appState.filters.year));
+            if (weeks.length && !appState.filters.weekIndex) {
+                const cur = weeks.find(w => w.isCurrent) || weeks[weeks.length - 1];
+                appState.filters.weekIndex = cur.weekNum;
+            }
+            if (appState.activeTab === 'users' && !canManageUsers()) appState.activeTab = 'production';
+            if (isCustomerRole()) appState.prodSubTab = 'view';
+            renderShell();
+        }
+
+        async function loadUsersTable() {
+            const box = document.getElementById('users-box'); if (!box) return;
+            const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+            if (error) { box.textContent = 'خطأ: ' + error.message; return; }
+            const me = getCurrentUser(), myR = rankOf(me.role);
+            const custs = [...new Set(appState.productionLogs.map(r => r.customer))];
+            box.innerHTML = `<datalist id="cust-list">${custs.map(c => `<option value="${escH(c)}">`).join('')}</datalist>
+              <table class="sadn-data-table text-start"><thead class="bg-slate-100 dark:bg-sadn-navy"><tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الرتبة</th><th>الجهة (للعميل)</th><th></th></tr></thead><tbody>
+              ${data.map(u => {
+                const editable = u.id !== me.id && rankOf(u.role) > myR;
+                const opts = Object.keys(RANK).filter(r => rankOf(r) >= myR && r !== 'Web.Eng' || r === u.role);
+                return `<tr><td class="font-bold">${escH(u.full_name)}</td><td>${escH(u.email)}</td><td>${new Date(u.created_at).toLocaleDateString('ar-EG')}</td>
+                <td>${editable ? `<select id="ur-${u.id}" class="px-2 py-1 rounded-lg bg-transparent border border-slate-400/40 text-xs">${opts.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${escH(r)} - ${ROLE_TITLES[r]}</option>`).join('')}</select>` : `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500/15 text-amber-500">${escH(u.role)}</span>`}</td>
+                <td>${editable ? `<input id="uc-${u.id}" list="cust-list" value="${escH(u.company || '')}" class="px-2 py-1 rounded-lg bg-transparent border border-slate-400/40 text-xs w-40">` : escH(u.company || '')}</td>
+                <td>${editable ? `<button onclick="saveUserRow('${u.id}')" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">حفظ</button>` : '<span class="text-xs text-slate-400">' + (u.id === me.id ? 'أنت' : 'محمي') + '</span>'}</td></tr>`;
+              }).join('')}</tbody></table>`;
+        }
+        async function saveUserRow(id) {
+            const role = document.getElementById('ur-' + id).value, company = document.getElementById('uc-' + id).value.trim();
+            const { error } = await sb.from('profiles').update({ role, company: role === 'Customer' ? company : null }).eq('id', id);
+            if (error) showToast(error.message, 'error'); else showToast('تم تحديث المستخدم', 'success');
+            loadUsersTable();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadState();
+            sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { const p = prompt('كلمة المرور الجديدة (8 أحرف على الأقل):'); if (p && p.length >= 8) sb.auth.updateUser({ password: p }).then(r => showToast(r.error ? r.error.message : 'تم تغيير كلمة المرور', r.error ? 'error' : 'success')); } });
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) await enterApp(session.user); else showAuth();
+        });
+
+    </script>
 </body>
 </html>
