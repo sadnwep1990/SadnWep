@@ -2,2135 +2,257 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سادن للهندسة | Sadn Engineering</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SADN Engineering Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-  :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface-2: #273549;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: rgba(148, 163, 184, 0.2);
-    --accent: #f59e0b;
-    --accent-text: #0f172a;
-    --ok: #10b981;
-    --warn: #ef4444;
-    --radius: 14px;
-    --font-ar: 'Tajawal', 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-    --font-en: 'Inter', 'Segoe UI', system-ui, sans-serif;
-    --scale: 1;
-    --pad: 16px;
-  }
-
-  [data-theme="light"] {
-    --bg: #f1f5f9;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --text: #0f172a;
-    --muted: #475569;
-    --border: rgba(15, 23, 42, 0.14);
-    --accent: #d97706;
-    --accent-text: #ffffff;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  html {
-    font-size: calc(16px * var(--scale));
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-ar);
-    line-height: 1.5;
-    min-height: 100vh;
-  }
-
-  [dir="ltr"] body {
-    font-family: var(--font-en);
-  }
-
-  button, input, select, textarea {
-    font-family: inherit;
-    font-size: inherit;
-  }
-
-  .hidden {
-    display: none !important;
-  }
-
-  /* Login Gate */
-  .auth-wrap {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: radial-gradient(circle at top, rgba(245, 158, 11, 0.14), transparent 55%), var(--bg);
-  }
-
-  .auth-card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-  }
-
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-
-  .brand-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--accent-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 1.15rem;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .brand-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .field {
-    margin-bottom: 14px;
-  }
-
-  .field label {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }
-
-  .field input, .field select, .field textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .btn {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    padding: 9px 14px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: opacity 0.15s ease, transform 0.1s ease;
-  }
-
-  .btn:hover {
-    opacity: 0.92;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: transparent;
-  }
-
-  .btn-danger {
-    background: rgba(239, 68, 68, 0.15);
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.35);
-  }
-
-  .btn-sm {
-    padding: 6px 10px;
-    font-size: 0.85rem;
-  }
-
-  .err-msg {
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.4);
-    color: #fecaca;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    margin-bottom: 14px;
-  }
-
-  /* App Layout */
-  .app-shell {
-    display: flex;
-    min-height: 100vh;
-  }
-
-  .sidebar {
-    width: 260px;
-    background: var(--surface);
-    border-inline-end: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    transition: width 0.2s ease;
-  }
-
-  .sidebar.collapsed {
-    width: 78px;
-  }
-
-  .sidebar.collapsed .nav-label,
-  .sidebar.collapsed .brand-meta,
-  .sidebar.collapsed .profile-chip-text {
-    display: none;
-  }
-
-  .sidebar-head {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .profile-chip {
-    margin: 12px;
-    padding: 10px;
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    text-align: start;
-    width: calc(100% - 24px);
-  }
-
-  .avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--accent-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .nav-list {
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-  }
-
-  .nav-item {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    padding: 10px 12px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    font-weight: 600;
-    text-align: start;
-  }
-
-  .nav-item.active, .nav-item:hover {
-    background: var(--surface-2);
-    color: var(--text);
-  }
-
-  .nav-item.active {
-    background: var(--accent);
-    color: var(--accent-text);
-  }
-
-  .sidebar-foot {
-    padding: 12px;
-    border-top: 1px solid var(--border);
-  }
-
-  .main-area {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .topbar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 10px var(--pad);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .subtabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .subtab {
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--muted);
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  .subtab.active {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: transparent;
-  }
-
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .content {
-    padding: var(--pad);
-    max-width: 1440px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: var(--pad);
-    margin-bottom: var(--pad);
-  }
-
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: var(--pad);
-    margin-bottom: var(--pad);
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: var(--pad);
-    margin-bottom: var(--pad);
-  }
-
-  .card-title {
-    margin: 0 0 12px;
-    font-size: 1.05rem;
-    font-weight: 700;
-  }
-
-  .kpi-label {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .kpi-val {
-    font-size: 1.45rem;
-    font-weight: 800;
-    margin-top: 4px;
-  }
-
-  .filter-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
-    align-items: end;
-    margin-bottom: 14px;
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-
-  th, td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  th {
-    background: var(--surface-2);
-    color: var(--muted);
-    font-weight: 700;
-  }
-
-  tfoot td {
-    background: var(--surface-2);
-    font-weight: 800;
-  }
-
-  .badge {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .badge-done {
-    background: rgba(16, 185, 129, 0.16);
-    color: #34d399;
-  }
-
-  .badge-wip {
-    background: rgba(59, 130, 246, 0.16);
-    color: #60a5fa;
-  }
-
-  .badge-role {
-    background: rgba(245, 158, 11, 0.18);
-    color: var(--accent);
-  }
-
-  .month-sheet {
-    margin-bottom: 24px;
-  }
-
-  .month-sheet-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-weight: 700;
-  }
-
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    inset-inline-end: 20px;
-    background: var(--surface);
-    border: 1px solid var(--accent);
-    color: var(--text);
-    padding: 10px 16px;
-    border-radius: 10px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-    z-index: 9999;
-    font-weight: 600;
-  }
-
-  #print-mount {
-    display: none;
-  }
-
-  @media print {
-    body > *:not(#print-mount) {
-      display: none !important;
-    }
-    #print-mount {
-      display: block !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-      padding: 0;
-      margin: 0;
-    }
-    .month-sheet {
-      page-break-after: always;
-      break-after: page;
-    }
-    .month-sheet:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    th, td {
-      color: #000000 !important;
-      border-color: #cbd5e1 !important;
-      background: transparent !important;
-    }
-    th {
-      background: #f1f5f9 !important;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .sidebar {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: 200;
-      transform: translateX(0);
-    }
-    .sidebar.mobile-hidden {
-      transform: translateX(110%);
-    }
-    [dir="ltr"] .sidebar.mobile-hidden {
-      transform: translateX(-110%);
-    }
-  }
+:root{--bg:#0b1120;--card:#161f33;--bd:#25314d;--gold:#f59e0b;--tx:#e5e7eb;--mu:#94a3b8}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:inherit;text-decoration:none}.w{max-width:1150px;margin:auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:5;background:#0b1120ee;border-bottom:1px solid var(--bd);backdrop-filter:blur(6px)}
+nav .w{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px}
+nav a{padding:6px 10px;border-radius:8px;font-size:.92rem}nav a:hover{background:var(--card)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold)}.brand img{height:36px;width:auto}
+.sp{flex:1}.btn{background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 16px;font:600 .9rem Cairo;cursor:pointer}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.r{background:#dc2626;color:#fff}.btn.s{padding:4px 10px;font-size:.8rem}
+.hero{padding:80px 0;text-align:center;background:radial-gradient(circle at 50% 0,#1e2a4a,transparent 70%)}
+.hero h1{font-size:clamp(1.8rem,5vw,3.2rem);margin:0 0 12px}.hero p{color:var(--mu);max-width:640px;margin:0 auto 22px}
+h2{margin:36px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:var(--gold)}.card img{width:100%;height:170px;object-fit:cover;display:block}
+.card .p{padding:14px}.card h3{margin:0 0 4px}small,.mu{color:var(--mu)}.card p{margin:8px 0 0;color:var(--mu);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;max-width:460px;margin:40px auto}
+input,select,textarea{width:100%;background:#0b1120;border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:9px;margin:4px 0 12px;font:inherit}
+label{font-size:.85rem;color:var(--mu)}table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:middle}.tw{overflow-x:auto;background:var(--card);border-radius:12px;border:1px solid var(--bd)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}.tabs .btn{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.tabs .on{background:var(--gold);color:#111}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.stat b{font-size:1.8rem;color:var(--gold);display:block}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.md{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.md>div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
+.md img{max-width:100%;border-radius:10px}.tag{padding:2px 8px;border-radius:20px;background:#25314d;font-size:.75rem}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 18px;border-radius:10px;z-index:30;display:none;font-weight:600}
+footer{margin-top:60px;border-top:1px solid var(--bd);padding:24px 0;text-align:center;color:var(--mu)}.c{text-align:center;padding:40px;color:var(--mu)}
 </style>
 </head>
 <body>
-
-<!-- Mandatory Authentication Screen -->
-<section id="login-screen" class="auth-wrap">
-  <div class="auth-card">
-    <div class="brand-row">
-      <div id="login-logo" class="brand-logo">س</div>
-      <div>
-        <div id="login-brand-name" style="font-weight:800;font-size:1.15rem;">سادن للهندسة</div>
-        <div style="color:var(--muted);font-size:0.85rem;">Sadn Engineering Portal</div>
-      </div>
-    </div>
-
-    <div id="login-error" class="err-msg hidden"></div>
-
-    <form id="login-form" autocomplete="off">
-      <div class="field">
-        <label for="login-username">اسم المستخدم</label>
-        <input id="login-username" type="text" required autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="login-password">كلمة المرور</label>
-        <input id="login-password" type="password" required autocomplete="new-password">
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">تسجيل الدخول</button>
-    </form>
-  </div>
-</section>
-
-<!-- Main Portal Shell -->
-<div id="app-shell" class="app-shell hidden">
-  <aside id="sidebar" class="sidebar">
-    <div class="sidebar-head">
-      <div class="brand-row" style="margin:0;">
-        <div id="side-logo" class="brand-logo">س</div>
-        <div class="brand-meta">
-          <div id="side-brand-name" style="font-weight:800;font-size:0.98rem;">سادن للهندسة</div>
-          <div style="color:var(--muted);font-size:0.75rem;">Sadn Engineering</div>
-        </div>
-      </div>
-      <button id="toggle-collapse-btn" class="btn btn-sm" title="تصغير القائمة">☰</button>
-    </div>
-
-    <button id="avatar-profile-trigger" class="profile-chip" title="فتح الصفحة الشخصية">
-      <div id="side-avatar" class="avatar"></div>
-      <div class="profile-chip-text" style="min-width:0;">
-        <div id="side-user-name" style="font-weight:700;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
-        <div id="side-user-role" class="badge badge-role" style="margin-top:3px;"></div>
-      </div>
-    </button>
-
-    <nav id="main-nav" class="nav-list"></nav>
-
-    <div class="sidebar-foot">
-      <button id="logout-btn" class="btn btn-danger" style="width:100%;justify-content:center;">تسجيل الخروج</button>
-    </div>
-  </aside>
-
-  <div class="main-area">
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button id="mobile-menu-btn" class="btn btn-sm">☰</button>
-        <div id="subtabs-bar" class="subtabs"></div>
-      </div>
-
-      <div class="top-actions">
-        <button id="theme-toggle-btn" class="btn btn-sm">الوضع الفاتح / الداكن</button>
-        <button id="lang-toggle-btn" class="btn btn-sm">AR / EN</button>
-        <button id="top-avatar-btn" class="avatar" style="width:34px;height:34px;font-size:0.85rem;border:none;cursor:pointer;" title="الملف الشخصي"></button>
-      </div>
-    </header>
-
-    <main id="view-container" class="content"></main>
-  </div>
-</div>
-
-<!-- Isolated Single-Fire Print Container -->
-<div id="print-mount"></div>
-
+<nav><div class="w" id="nav"></div></nav>
+<main class="w" id="app"></main>
+<footer><div class="w" id="foot"></div></footer>
+<div id="toast"></div><div id="modal"></div>
 <script>
-(() => {
-  const TODAY_STR = "2026-12-11";
-  const STORAGE_KEY = "sadn_engineering_v6_3_db";
-  const SESSION_KEY = "sadn_engineering_v6_3_session";
-
-  // Role hierarchy: lower rank number = higher authority
-  const ROLES = [
-    { code: "Web.Eng", rank: 0, labelAr: "صاحب الموقع", labelEn: "Site Owner" },
-    { code: "Ownr", rank: 1, labelAr: "مالك / إدارة عليا", labelEn: "Owner / Executive" },
-    { code: "Sadn. Min.Eng", rank: 2, labelAr: "مهندس تعدين سادن", labelEn: "Sadn Mining Eng." },
-    { code: "Sadn. Min. Geo", rank: 3, labelAr: "جيولوجي تعدين سادن", labelEn: "Sadn Mining Geo." },
-    { code: "Customer", rank: 4, labelAr: "عميل", labelEn: "Customer" },
-    { code: "visitot", rank: 5, labelAr: "زائر", labelEn: "Visitor" }
-  ];
-
-  const BRANCHES = [
-    { id: "eg-drilling", country: "مصر", nameAr: "قسم الجسات - مصر", nameEn: "Drilling - Egypt" },
-    { id: "eg-mining-aswan", country: "مصر", nameAr: "التعدين في أسوان - مصر", nameEn: "Mining (Aswan) - Egypt" },
-    { id: "eg-labs", country: "مصر", nameAr: "المعامل - مصر", nameEn: "Laboratories - Egypt" },
-    { id: "sa-drilling", country: "السعودية", nameAr: "الجسات - السعودية", nameEn: "Drilling - Saudi Arabia" },
-    { id: "sa-mining-5", country: "السعودية", nameAr: "التعدين (5 مدن) - السعودية", nameEn: "Mining (5 Cities) - KSA" },
-    { id: "sa-geophysics", country: "السعودية", nameAr: "الجيوفيزياء - السعودية", nameEn: "Geophysics - KSA" }
-  ];
-
-  const DEFAULT_APPEARANCE = {
-    brandName: "سادن للهندسة",
-    brandSub: "Sadn Engineering",
-    logoData: "",
-    accent: "#f59e0b",
-    bgDark: "#0f172a",
-    surfaceDark: "#1e293b",
-    radius: 14,
-    scale: 1,
-    pad: 16,
-    fontAr: "'Tajawal', 'Cairo', 'Segoe UI', Tahoma, sans-serif",
-    fontEn: "'Inter', 'Segoe UI', system-ui, sans-serif",
-    themeMode: "dark",
-    lang: "ar"
-  };
-
-  function createInitialState() {
-    return {
-      appearance: { ...DEFAULT_APPEARANCE },
-      users: [
-        {
-          id: "u-root-owner",
-          name: "جيو / زياد غانم",
-          username: "Zayd_Gh",
-          password: "123",
-          role: "Web.Eng",
-          branchId: "eg-mining-aswan",
-          clientTag: "",
-          avatar: ""
-        }
-      ],
-      production: [],
-      reports: []
-    };
-  }
-
-  let db = loadDB();
-  let currentUserId = null;
-  let activeNav = "dashboard";
-  let activeSubtab = "";
-  let isPrinting = false;
-
-  // Report filter state
-  let reportFilter = {
-    periodType: "weekly", // "monthly" | "weekly" | "custom"
-    month: "2026-12",
-    weekKey: "",
-    fromDate: "2026-12-01",
-    toDate: TODAY_STR,
-    viewType: "daily", // "daily" | "wells"
-    branchId: "all",
-    clientName: "all"
-  };
-
-  function loadDB() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createInitialState();
-      const parsed = JSON.parse(raw);
-      const base = createInitialState();
-      const mergedAppearance = { ...base.appearance, ...(parsed.appearance || {}) };
-      const users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users;
-      const hasRoot = users.some(u => u.id === "u-root-owner" || u.role === "Web.Eng");
-      if (!hasRoot) users.unshift(base.users[0]);
-      return {
-        appearance: mergedAppearance,
-        users,
-        production: Array.isArray(parsed.production) ? parsed.production : [],
-        reports: Array.isArray(parsed.reports) ? parsed.reports : []
-      };
-    } catch {
-      return createInitialState();
-    }
-  }
-
-  function saveDB() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  }
-
-  function getRoleObj(code) {
-    return ROLES.find(r => r.code === code) || ROLES[ROLES.length - 1];
-  }
-
-  function getCurrentUser() {
-    if (!currentUserId) return null;
-    return db.users.find(u => u.id === currentUserId) || null;
-  }
-
-  function getInitials(name) {
-    const clean = (name || "").trim();
-    return clean ? clean.slice(0, 2) : "س";
-  }
-
-  function showToast(msg) {
-    const el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = msg;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
-  }
-
-  function applyAppearance() {
-    const a = db.appearance;
-    document.documentElement.setAttribute("dir", a.lang === "en" ? "ltr" : "rtl");
-    document.documentElement.setAttribute("lang", a.lang === "en" ? "en" : "ar");
-    document.documentElement.setAttribute("data-theme", a.themeMode === "light" ? "light" : "dark");
-
-    const root = document.documentElement.style;
-    root.setProperty("--accent", a.accent);
-    root.setProperty("--radius", `${a.radius}px`);
-    root.setProperty("--scale", String(a.scale));
-    root.setProperty("--pad", `${a.pad}px`);
-    root.setProperty("--font-ar", a.fontAr);
-    root.setProperty("--font-en", a.fontEn);
-
-    if (a.themeMode !== "light") {
-      root.setProperty("--bg", a.bgDark);
-      root.setProperty("--surface", a.surfaceDark);
-    } else {
-      root.setProperty("--bg", "#f1f5f9");
-      root.setProperty("--surface", "#ffffff");
-    }
-
-    const renderLogo = (el) => {
-      if (!el) return;
-      if (a.logoData) {
-        el.innerHTML = `<img src="${a.logoData}" alt="Logo">`;
-      } else {
-        el.textContent = getInitials(a.brandName);
-      }
-    };
-
-    renderLogo(document.getElementById("login-logo"));
-    renderLogo(document.getElementById("side-logo"));
-
-    const loginBrand = document.getElementById("login-brand-name");
-    const sideBrand = document.getElementById("side-brand-name");
-    if (loginBrand) loginBrand.textContent = a.brandName;
-    if (sideBrand) sideBrand.textContent = a.brandName;
-    document.title = `${a.brandName} | ${a.brandSub}`;
-  }
-
-  // Friday-to-Thursday weeks up to current week only (no future weeks)
-  function getElapsedWeeks(refDateStr = TODAY_STR) {
-    const refDate = new Date(`${refDateStr}T12:00:00`);
-    const year = refDate.getFullYear();
-    const jan1 = new Date(`${year}-01-01T12:00:00`);
-
-    // Find first Friday on or before Jan 1
-    // JS getDay(): Fri = 5
-    const daysSinceFriJan1 = (jan1.getDay() - 5 + 7) % 7;
-    let wkStart = new Date(jan1);
-    wkStart.setDate(jan1.getDate() - daysSinceFriJan1);
-
-    const weeks = [];
-    let idx = 1;
-    while (wkStart <= refDate) {
-      const wkEnd = new Date(wkStart);
-      wkEnd.setDate(wkStart.getDate() + 6);
-      const startIso = formatDateISO(wkStart);
-      const endIso = formatDateISO(wkEnd);
-      const effectiveEndIso = endIso > refDateStr ? refDateStr : endIso;
-      weeks.push({
-        key: `${year}-W${String(idx).padStart(2, "0")}`,
-        index: idx,
-        start: startIso,
-        end: effectiveEndIso,
-        fullEnd: endIso,
-        labelAr: `أسبوع ${idx} (${startIso} إلى ${effectiveEndIso})`,
-        labelEn: `Week ${idx} (${startIso} to ${effectiveEndIso})`
-      });
-      wkStart.setDate(wkStart.getDate() + 7);
-      idx++;
-    }
-    return weeks;
-  }
-
-  function formatDateISO(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
-
-  function daysBetweenInclusive(startStr, endStr) {
-    if (!startStr || !endStr || endStr < startStr) return 0;
-    const s = new Date(`${startStr}T12:00:00`);
-    const e = new Date(`${endStr}T12:00:00`);
-    return Math.floor((e - s) / 86400000) + 1;
-  }
-
-  function initDefaultFilter() {
-    const weeks = getElapsedWeeks(TODAY_STR);
-    const currentWeek = weeks[weeks.length - 1];
-    reportFilter.weekKey = currentWeek ? currentWeek.key : "";
-    reportFilter.periodType = "weekly";
-    reportFilter.month = TODAY_STR.slice(0, 7);
-    reportFilter.fromDate = currentWeek ? currentWeek.start : `${TODAY_STR.slice(0, 7)}-01`;
-    reportFilter.toDate = TODAY_STR;
-    reportFilter.viewType = "daily";
-    reportFilter.branchId = "all";
-    reportFilter.clientName = "all";
-  }
-
-  function getActiveDateRange() {
-    if (reportFilter.periodType === "monthly") {
-      const [y, m] = (reportFilter.month || "2026-12").split("-").map(Number);
-      const start = `${y}-${String(m).padStart(2, "0")}-01`;
-      const lastDay = new Date(y, m, 0).getDate();
-      const fullEnd = `${y}-${String(m).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
-      const end = fullEnd > TODAY_STR ? TODAY_STR : fullEnd;
-      return { start, end, title: `شهر ${reportFilter.month}` };
-    }
-    if (reportFilter.periodType === "weekly") {
-      const weeks = getElapsedWeeks(TODAY_STR);
-      const wk = weeks.find(w => w.key === reportFilter.weekKey) || weeks[weeks.length - 1];
-      return {
-        start: wk ? wk.start : TODAY_STR,
-        end: wk ? wk.end : TODAY_STR,
-        title: wk ? wk.labelAr : "الأسبوع الحالي"
-      };
-    }
-    const s = reportFilter.fromDate || "2026-12-01";
-    const e = (reportFilter.toDate || TODAY_STR) > TODAY_STR ? TODAY_STR : (reportFilter.toDate || TODAY_STR);
-    return { start: s, end: e, title: `فترة من ${s} إلى ${e}` };
-  }
-
-  function getFilteredProduction() {
-    const user = getCurrentUser();
-    const range = getActiveDateRange();
-    return db.production.filter(row => {
-      if (row.date < range.start || row.date > range.end) return false;
-      if (user && user.role === "Customer") {
-        const tag = (user.clientTag || user.name || "").trim().toLowerCase();
-        if (tag && (row.client || "").trim().toLowerCase() !== tag) return false;
-      } else if (reportFilter.clientName !== "all") {
-        if (row.client !== reportFilter.clientName) return false;
-      }
-      if (reportFilter.branchId !== "all" && row.branchId !== reportFilter.branchId) return false;
-      return true;
-    }).sort((a, b) => a.date.localeCompare(b.date));
-  }
-
-  function calcKPIs(rows, range) {
-    const periodDays = daysBetweenInclusive(range.start, range.end);
-    const uniqueProdDays = new Set(
-      rows.filter(r => (Number(r.coreMeters) || 0) + (Number(r.cuttingsMeters) || 0) > 0).map(r => r.date)
-    );
-    const productionDays = uniqueProdDays.size;
-
-    let actualTotal = 0;
-    let billableCompleted = 0;
-    let wipMeters = 0;
-
-    rows.forEach(r => {
-      const m = (Number(r.coreMeters) || 0) + (Number(r.cuttingsMeters) || 0);
-      actualTotal += m;
-      if (r.status === "completed") {
-        billableCompleted += m;
-      } else {
-        wipMeters += m;
-      }
-    });
-
-    const periodAvg = periodDays > 0 ? actualTotal / periodDays : 0;
-    const productionRate = productionDays > 0 ? actualTotal / productionDays : 0;
-
-    return {
-      periodDays,
-      productionDays,
-      actualTotal,
-      billableCompleted,
-      wipMeters,
-      periodAvg,
-      productionRate
-    };
-  }
-
-  function buildWellSummary(rows) {
-    const map = new Map();
-    rows.forEach(r => {
-      const key = `${r.wellNo || "WELL"}||${r.area || ""}`;
-      if (!map.has(key)) {
-        map.set(key, {
-          wellNo: r.wellNo || "-",
-          area: r.area || "-",
-          client: r.client || "-",
-          daysSet: new Set(),
-          cuttings: 0,
-          core: 0,
-          actual: 0,
-          billable: 0,
-          wip: 0,
-          lastStatus: r.status || "wip"
-        });
-      }
-      const item = map.get(key);
-      const cut = Number(r.cuttingsMeters) || 0;
-      const cor = Number(r.coreMeters) || 0;
-      const tot = cut + cor;
-      if (tot > 0 && r.date) item.daysSet.add(r.date);
-      item.cuttings += cut;
-      item.core += cor;
-      item.actual += tot;
-      if (r.status === "completed") item.billable += tot;
-      else item.wip += tot;
-      item.lastStatus = r.status || item.lastStatus;
-    });
-    return Array.from(map.values());
-  }
-
-  function groupRowsByMonth(rows) {
-    const groups = new Map();
-    rows.forEach(r => {
-      const ym = (r.date || TODAY_STR).slice(0, 7);
-      if (!groups.has(ym)) groups.set(ym, []);
-      groups.get(ym).push(r);
-    });
-    return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }
-
-  // Authentication & Session Handling
-  function handleLoginSubmit(e) {
-    e.preventDefault();
-    const uInput = document.getElementById("login-username").value.trim();
-    const pInput = document.getElementById("login-password").value;
-    const errEl = document.getElementById("login-error");
-
-    const found = db.users.find(u => u.username === uInput && u.password === pInput);
-    if (!found) {
-      errEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة";
-      errEl.classList.remove("hidden");
-      return;
-    }
-
-    errEl.classList.add("hidden");
-    currentUserId = found.id;
-    sessionStorage.setItem(SESSION_KEY, found.id);
-    document.getElementById("login-form").reset();
-    enterApp();
-  }
-
-  function logout() {
-    currentUserId = null;
-    sessionStorage.removeItem(SESSION_KEY);
-    document.getElementById("app-shell").classList.add("hidden");
-    document.getElementById("login-screen").classList.remove("hidden");
-    document.getElementById("login-username").value = "";
-    document.getElementById("login-password").value = "";
-    document.getElementById("login-error").classList.add("hidden");
-  }
-
-  function enterApp() {
-    const user = getCurrentUser();
-    if (!user) return logout();
-
-    initDefaultFilter();
-    document.getElementById("login-screen").classList.add("hidden");
-    document.getElementById("app-shell").classList.remove("hidden");
-
-    activeNav = "dashboard";
-    activeSubtab = "";
-    applyAppearance();
-    renderShellChrome();
-    renderActiveView();
-  }
-
-  function getNavItemsForRole(roleCode) {
-    const items = [
-      { id: "dashboard", label: "لوحة القيادة", icon: "📊" },
-      { id: "branches", label: "الفروع والأقسام", icon: "🏢" },
-      { id: "production", label: "الإنتاج", icon: "⛏️" },
-      { id: "reports", label: "التقارير الفنية", icon: "📁" }
-    ];
-    if (roleCode !== "Customer" && roleCode !== "visitot") {
-      items.push({ id: "users", label: "المستخدمون والصلاحيات", icon: "👥" });
-    }
-    if (roleCode === "Web.Eng") {
-      items.push({ id: "appearance", label: "مظهر وهوية الموقع", icon: "🎨" });
-    }
-    return items;
-  }
-
-  function renderShellChrome() {
-    const user = getCurrentUser();
-    if (!user) return;
-
-    const roleObj = getRoleObj(user.role);
-    const sideName = document.getElementById("side-user-name");
-    const sideRole = document.getElementById("side-user-role");
-    const sideAvatar = document.getElementById("side-avatar");
-    const topAvatar = document.getElementById("top-avatar-btn");
-
-    sideName.textContent = user.name;
-    sideRole.textContent = `${roleObj.labelAr} (${user.role})`;
-
-    const fillAvatar = (el) => {
-      if (!el) return;
-      if (user.avatar) {
-        el.innerHTML = `<img src="${user.avatar}" alt="${user.name}">`;
-      } else {
-        el.textContent = getInitials(user.name);
-      }
-    };
-    fillAvatar(sideAvatar);
-    fillAvatar(topAvatar);
-
-    const navEl = document.getElementById("main-nav");
-    const navItems = getNavItemsForRole(user.role);
-    navEl.innerHTML = navItems.map(item => `
-      <button class="nav-item ${activeNav === item.id ? "active" : ""}" data-nav="${item.id}">
-        <span>${item.icon}</span>
-        <span class="nav-label">${item.label}</span>
-      </button>
-    `).join("");
-
-    navEl.querySelectorAll(".nav-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeNav = btn.dataset.nav;
-        activeSubtab = "";
-        document.getElementById("sidebar").classList.add("mobile-hidden");
-        renderShellChrome();
-        renderActiveView();
-      });
-    });
-
-    renderSubtabs();
-  }
-
-  function renderSubtabs() {
-    const user = getCurrentUser();
-    const bar = document.getElementById("subtabs-bar");
-    let tabs = [];
-
-    if (activeNav === "production") {
-      if (user.role === "Customer") {
-        tabs = [{ id: "view", label: "عرض الإنتاج" }];
-        activeSubtab = "view";
-      } else {
-        tabs = [
-          { id: "view", label: "عرض الإنتاج" },
-          { id: "input", label: "إدخال الإنتاج" }
-        ];
-        if (!activeSubtab) activeSubtab = "view";
-      }
-    } else if (activeNav === "profile") {
-      tabs = [{ id: "me", label: "ملفي الشخصي" }];
-      activeSubtab = "me";
-    } else if (activeNav === "appearance") {
-      tabs = [{ id: "theme", label: "تعديل شكل وهوية الموقع" }];
-      activeSubtab = "theme";
-    } else {
-      tabs = [];
-    }
-
-    bar.innerHTML = tabs.map(t => `
-      <button class="subtab ${activeSubtab === t.id ? "active" : ""}" data-sub="${t.id}">${t.label}</button>
-    `).join("");
-
-    bar.querySelectorAll(".subtab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeSubtab = btn.dataset.sub;
-        renderSubtabs();
-        renderActiveView();
-      });
-    });
-  }
-
-  function renderActiveView() {
-    const container = document.getElementById("view-container");
-    if (activeNav === "dashboard") {
-      container.innerHTML = renderDashboardView();
-    } else if (activeNav === "branches") {
-      container.innerHTML = renderBranchesView();
-    } else if (activeNav === "production") {
-      if (activeSubtab === "input") {
-        container.innerHTML = renderProductionInputView();
-        bindProductionInputEvents();
-      } else {
-        container.innerHTML = renderProductionDisplayView();
-        bindProductionDisplayEvents();
-      }
-    } else if (activeNav === "reports") {
-      container.innerHTML = renderTechnicalReportsView();
-      bindTechnicalReportsEvents();
-    } else if (activeNav === "users") {
-      container.innerHTML = renderUsersView();
-      bindUsersEvents();
-    } else if (activeNav === "appearance") {
-      container.innerHTML = renderAppearanceView();
-      bindAppearanceEvents();
-    } else if (activeNav === "profile") {
-      container.innerHTML = renderProfileView();
-      bindProfileEvents();
-    }
-  }
-
-  function renderDashboardView() {
-    const range = getActiveDateRange();
-    const rows = getFilteredProduction();
-    const kpis = calcKPIs(rows, range);
-
-    return `
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">إجمالي الإنتاج الفعلي (متر)</div>
-          <div class="kpi-val">${kpis.actualTotal.toFixed(2)}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">أمتار قابلة للمطالبة - مكتمل (متر)</div>
-          <div class="kpi-val">${kpis.billableCompleted.toFixed(2)}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">أمتار قيد الحفر WIP (متر)</div>
-          <div class="kpi-val">${kpis.wipMeters.toFixed(2)}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">معدل الإنتاج (متر / يوم عمل)</div>
-          <div class="kpi-val">${kpis.productionRate.toFixed(2)}</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 class="card-title">نظرة عامة على فروع سادن للهندسة</h3>
-        <p style="color:var(--muted);margin:0;">
-          تغطي البوابة فروع الشركة في مصر (الجسات، التعدين في أسوان، المعامل) والسعودية (الجسات، التعدين في 5 مدن، الجيوفيزياء) مع فصل كامل للجلسات والصلاحيات الهرمية.
-        </p>
-      </div>
-    `;
-  }
-
-  function renderBranchesView() {
-    return `
-      <div class="card">
-        <h3 class="card-title">فروع وأقسام سادن للهندسة (مصر والسعودية)</h3>
-        <div class="grid-2">
-          ${BRANCHES.map(b => `
-            <div class="card" style="background:var(--surface-2);margin:0;">
-              <div style="font-weight:800;">${b.nameAr}</div>
-              <div style="color:var(--muted);font-size:0.85rem;">${b.nameEn} — ${b.country}</div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    `;
-  }
-
-  function renderProductionInputView() {
-    const user = getCurrentUser();
-    if (!user || user.role === "Customer") {
-      return `<div class="card">وضع العرض فقط متاح لحساب العميل.</div>`;
-    }
-
-    return `
-      <div class="card">
-        <h3 class="card-title">إدخال سجل إنتاج جديد — سادن للهندسة</h3>
-        <form id="prod-form">
-          <div class="filter-bar">
-            <div class="field" style="margin:0;">
-              <label>التاريخ</label>
-              <input id="p-date" type="date" value="${TODAY_STR}" max="${TODAY_STR}" required>
-            </div>
-            <div class="field" style="margin:0;">
-              <label>الفرع / القسم</label>
-              <select id="p-branch">
-                ${BRANCHES.map(b => `<option value="${b.id}">${b.nameAr}</option>`).join("")}
-              </select>
-            </div>
-            <div class="field" style="margin:0;">
-              <label>اسم العميل</label>
-              <input id="p-client" type="text" placeholder="مثال: شركة واديكو">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>المنطقة / القطاع</label>
-              <input id="p-area" type="text" placeholder="اسم المنطقة">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>رقم البئر</label>
-              <input id="p-well" type="text" placeholder="BH-01">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>أمتار فتاتي (متر)</label>
-              <input id="p-cut" type="number" step="0.01" min="0" value="0">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>أمتار كور (متر)</label>
-              <input id="p-core" type="number" step="0.01" min="0" value="0">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>الحالة</label>
-              <select id="p-status">
-                <option value="wip">قيد الحفر (WIP)</option>
-                <option value="completed">مكتمل (قابل للمطالبة)</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:14px;">
-            <button type="submit" class="btn btn-primary">حفظ السجل</button>
-          </div>
-        </form>
-      </div>
-    `;
-  }
-
-  function bindProductionInputEvents() {
-    const form = document.getElementById("prod-form");
-    if (!form) return;
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const dateVal = document.getElementById("p-date").value;
-      if (!dateVal || dateVal > TODAY_STR) {
-        showToast("يرجى اختيار تاريخ صحيح لا يتجاوز تاريخ اليوم");
-        return;
-      }
-      const user = getCurrentUser();
-      db.production.push({
-        id: `pr-${Date.now()}`,
-        date: dateVal,
-        branchId: document.getElementById("p-branch").value,
-        client: document.getElementById("p-client").value.trim(),
-        area: document.getElementById("p-area").value.trim(),
-        wellNo: document.getElementById("p-well").value.trim(),
-        cuttingsMeters: Number(document.getElementById("p-cut").value) || 0,
-        coreMeters: Number(document.getElementById("p-core").value) || 0,
-        status: document.getElementById("p-status").value,
-        createdBy: user ? user.username : ""
-      });
-      saveDB();
-      showToast("تم حفظ سجل الإنتاج بنجاح");
-      activeSubtab = "view";
-      renderSubtabs();
-      renderActiveView();
-    });
-  }
-
-  function renderProductionDisplayView() {
-    const user = getCurrentUser();
-    const weeks = getElapsedWeeks(TODAY_STR);
-    const range = getActiveDateRange();
-    const rows = getFilteredProduction();
-    const kpis = calcKPIs(rows, range);
-
-    const clients = Array.from(new Set(db.production.map(r => r.client).filter(Boolean)));
-
-    return `
-      <div class="card">
-        <h3 class="card-title">فلترة وإخراج تقارير الإنتاج — سادن للهندسة</h3>
-        <div class="filter-bar">
-          <div class="field" style="margin:0;">
-            <label>نوع المدة</label>
-            <select id="f-period-type">
-              <option value="weekly" ${reportFilter.periodType === "weekly" ? "selected" : ""}>تقرير أسبوعي (الجمعة - الخميس)</option>
-              <option value="monthly" ${reportFilter.periodType === "monthly" ? "selected" : ""}>تقرير شهري</option>
-              <option value="custom" ${reportFilter.periodType === "custom" ? "selected" : ""}>فترة مخصصة (من - إلى)</option>
-            </select>
-          </div>
-
-          <div class="field ${reportFilter.periodType === "weekly" ? "" : "hidden"}" style="margin:0;">
-            <label>الأسبوع (حتى الأسبوع الحالي فقط)</label>
-            <select id="f-week">
-              ${weeks.map(w => `<option value="${w.key}" ${reportFilter.weekKey === w.key ? "selected" : ""}>${w.labelAr}</option>`).join("")}
-            </select>
-          </div>
-
-          <div class="field ${reportFilter.periodType === "monthly" ? "" : "hidden"}" style="margin:0;">
-            <label>الشهر</label>
-            <input id="f-month" type="month" value="${reportFilter.month}" max="2026-12">
-          </div>
-
-          <div class="field ${reportFilter.periodType === "custom" ? "" : "hidden"}" style="margin:0;">
-            <label>من تاريخ</label>
-            <input id="f-from" type="date" value="${reportFilter.fromDate}" max="${TODAY_STR}">
-          </div>
-
-          <div class="field ${reportFilter.periodType === "custom" ? "" : "hidden"}" style="margin:0;">
-            <label>إلى تاريخ</label>
-            <input id="f-to" type="date" value="${reportFilter.toDate}" max="${TODAY_STR}">
-          </div>
-
-          <div class="field" style="margin:0;">
-            <label>نوع العرض</label>
-            <select id="f-view-type">
-              <option value="daily" ${reportFilter.viewType === "daily" ? "selected" : ""}>حفر يومي</option>
-              <option value="wells" ${reportFilter.viewType === "wells" ? "selected" : ""}>ملخص آبار</option>
-            </select>
-          </div>
-
-          <div class="field" style="margin:0;">
-            <label>الفرع</label>
-            <select id="f-branch">
-              <option value="all">كل الفروع</option>
-              ${BRANCHES.map(b => `<option value="${b.id}" ${reportFilter.branchId === b.id ? "selected" : ""}>${b.nameAr}</option>`).join("")}
-            </select>
-          </div>
-
-          ${user && user.role !== "Customer" ? `
-          <div class="field" style="margin:0;">
-            <label>العميل</label>
-            <select id="f-client">
-              <option value="all">كل العملاء</option>
-              ${clients.map(c => `<option value="${c}" ${reportFilter.clientName === c ? "selected" : ""}>${c}</option>`).join("")}
-            </select>
-          </div>` : ""}
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
-          <button id="btn-print-unified" class="btn btn-primary">طباعة التقرير</button>
-          <button id="btn-excel-unified" class="btn">تصدير Excel</button>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">أيام المدة</div>
-          <div class="kpi-val">${kpis.periodDays}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">أيام الإنتاج الفعلية</div>
-          <div class="kpi-val">${kpis.productionDays}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">متوسط المدة (إجمالي ÷ أيام المدة)</div>
-          <div class="kpi-val">${kpis.periodAvg.toFixed(2)}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">معدل الإنتاج (إجمالي ÷ أيام العمل)</div>
-          <div class="kpi-val">${kpis.productionRate.toFixed(2)}</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <h3 class="card-title" style="margin:0;">${reportFilter.viewType === "wells" ? "ملخص الآبار" : "تقرير الحفر اليومي"} — ${range.title}</h3>
-          <span style="color:var(--muted);font-size:0.85rem;">الفترة: ${range.start} إلى ${range.end}</span>
-        </div>
-        ${renderReportSheetsHTML(rows, reportFilter.viewType, range)}
-      </div>
-    `;
-  }
-
-  function renderReportSheetsHTML(rows, viewType, range) {
-    if (!rows.length) {
-      return `<div style="padding:24px;text-align:center;color:var(--muted);">لا توجد سجلات إنتاج ضمن الفلترة المحددة.</div>`;
-    }
-
-    const monthlyGroups = groupRowsByMonth(rows);
-
-    return monthlyGroups.map(([ym, mRows]) => {
-      if (viewType === "wells") {
-        const wells = buildWellSummary(mRows);
-        return `
-          <div class="month-sheet" data-month="${ym}">
-            <div class="month-sheet-head">
-              <span>شهر: ${ym}</span>
-              <span>سادن للهندسة</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>رقم البئر</th>
-                    <th>المنطقة</th>
-                    <th>العميل</th>
-                    <th>أيام الإنتاج</th>
-                    <th>فتاتي (m)</th>
-                    <th>كور (m)</th>
-                    <th>الإجمالي الفعلي (m)</th>
-                    <th>قابل للمطالبة (m)</th>
-                    <th>قيد الحفر WIP (m)</th>
-                    <th>الحالة</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${wells.map((w, idx) => `
-                    <tr>
-                      <td>${idx + 1}</td>
-                      <td>${w.wellNo}</td>
-                      <td>${w.area}</td>
-                      <td>${w.client}</td>
-                      <td>${w.daysSet.size}</td>
-                      <td>${w.cuttings.toFixed(2)}</td>
-                      <td>${w.core.toFixed(2)}</td>
-                      <td>${w.actual.toFixed(2)}</td>
-                      <td>${w.billable.toFixed(2)}</td>
-                      <td>${w.wip.toFixed(2)}</td>
-                      <td><span class="badge ${w.lastStatus === "completed" ? "badge-done" : "badge-wip"}">${w.lastStatus === "completed" ? "مكتمل" : "قيد الحفر"}</span></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="month-sheet" data-month="${ym}">
-          <div class="month-sheet-head">
-            <span>شهر: ${ym}</span>
-            <span>سادن للهندسة</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>التاريخ</th>
-                  <th>العميل</th>
-                  <th>المنطقة</th>
-                  <th>رقم البئر</th>
-                  <th>فتاتي (m)</th>
-                  <th>كور (m)</th>
-                  <th>الإجمالي الفعلي (m)</th>
-                  <th>قابل للمطالبة (m)</th>
-                  <th>قيد الحفر WIP (m)</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${mRows.map((r, idx) => {
-                  const cut = Number(r.cuttingsMeters) || 0;
-                  const cor = Number(r.coreMeters) || 0;
-                  const tot = cut + cor;
-                  const bill = r.status === "completed" ? tot : 0;
-                  const wip = r.status === "completed" ? 0 : tot;
-                  return `
-                    <tr>
-                      <td>${idx + 1}</td>
-                      <td>${r.date}</td>
-                      <td>${r.client || "-"}</td>
-                      <td>${r.area || "-"}</td>
-                      <td>${r.wellNo || "-"}</td>
-                      <td>${cut.toFixed(2)}</td>
-                      <td>${cor.toFixed(2)}</td>
-                      <td>${tot.toFixed(2)}</td>
-                      <td>${bill.toFixed(2)}</td>
-                      <td>${wip.toFixed(2)}</td>
-                      <td><span class="badge ${r.status === "completed" ? "badge-done" : "badge-wip"}">${r.status === "completed" ? "مكتمل" : "قيد الحفر"}</span></td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function bindProductionDisplayEvents() {
-    const periodEl = document.getElementById("f-period-type");
-    const weekEl = document.getElementById("f-week");
-    const monthEl = document.getElementById("f-month");
-    const fromEl = document.getElementById("f-from");
-    const toEl = document.getElementById("f-to");
-    const viewEl = document.getElementById("f-view-type");
-    const branchEl = document.getElementById("f-branch");
-    const clientEl = document.getElementById("f-client");
-
-    if (periodEl) periodEl.addEventListener("change", () => {
-      reportFilter.periodType = periodEl.value;
-      renderActiveView();
-    });
-    if (weekEl) weekEl.addEventListener("change", () => {
-      reportFilter.weekKey = weekEl.value;
-      renderActiveView();
-    });
-    if (monthEl) monthEl.addEventListener("change", () => {
-      reportFilter.month = monthEl.value;
-      renderActiveView();
-    });
-    if (fromEl) fromEl.addEventListener("change", () => {
-      reportFilter.fromDate = fromEl.value;
-      renderActiveView();
-    });
-    if (toEl) toEl.addEventListener("change", () => {
-      reportFilter.toDate = toEl.value;
-      renderActiveView();
-    });
-    if (viewEl) viewEl.addEventListener("change", () => {
-      reportFilter.viewType = viewEl.value;
-      renderActiveView();
-    });
-    if (branchEl) branchEl.addEventListener("change", () => {
-      reportFilter.branchId = branchEl.value;
-      renderActiveView();
-    });
-    if (clientEl) clientEl.addEventListener("change", () => {
-      reportFilter.clientName = clientEl.value;
-      renderActiveView();
-    });
-
-    const printBtn = document.getElementById("btn-print-unified");
-    if (printBtn) {
-      printBtn.addEventListener("click", triggerSinglePrint);
-    }
-
-    const excelBtn = document.getElementById("btn-excel-unified");
-    if (excelBtn) {
-      excelBtn.addEventListener("click", exportArabicExcel);
-    }
-  }
-
-  function triggerSinglePrint() {
-    if (isPrinting) return;
-    isPrinting = true;
-
-    const range = getActiveDateRange();
-    const rows = getFilteredProduction();
-    const kpis = calcKPIs(rows, range);
-    const mount = document.getElementById("print-mount");
-
-    mount.innerHTML = `
-      <div style="padding:16px;">
-        <h2 style="margin:0 0 6px;">${db.appearance.brandName} — ${reportFilter.viewType === "wells" ? "ملخص الآبار" : "تقرير الحفر اليومي"}</h2>
-        <div style="margin-bottom:12px;font-size:0.9rem;">
-          الفترة: ${range.title} (${range.start} إلى ${range.end}) |
-          أيام المدة: ${kpis.periodDays} |
-          أيام الإنتاج: ${kpis.productionDays} |
-          متوسط المدة: ${kpis.periodAvg.toFixed(2)} |
-          معدل الإنتاج: ${kpis.productionRate.toFixed(2)}
-        </div>
-        ${renderReportSheetsHTML(rows, reportFilter.viewType, range)}
-      </div>
-    `;
-
-    const cleanup = () => {
-      mount.innerHTML = "";
-      isPrinting = false;
-      window.removeEventListener("afterprint", cleanup);
-    };
-
-    window.addEventListener("afterprint", cleanup);
-    window.print();
-    setTimeout(cleanup, 1200);
-  }
-
-  function exportArabicExcel() {
-    const range = getActiveDateRange();
-    const rows = getFilteredProduction();
-    const kpis = calcKPIs(rows, range);
-    const monthlyGroups = groupRowsByMonth(rows);
-
-    let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="UTF-8"></head>
-    <body dir="rtl">
-    <h3>${db.appearance.brandName} - ${range.title}</h3>
-    <table border="1">
-      <tr>
-        <td>أيام المدة</td><td>${kpis.periodDays}</td>
-        <td>أيام الإنتاج</td><td>${kpis.productionDays}</td>
-        <td>متوسط المدة</td><td>${kpis.periodAvg.toFixed(2)}</td>
-        <td>معدل الإنتاج</td><td>${kpis.productionRate.toFixed(2)}</td>
-      </tr>
-    </table><br>`;
-
-    if (!monthlyGroups.length) {
-      html += `<p>لا توجد بيانات للتصدير</p>`;
-    } else {
-      monthlyGroups.forEach(([ym, mRows]) => {
-        if (reportFilter.viewType === "wells") {
-          const wells = buildWellSummary(mRows);
-          const startRow = 6;
-          const endRow = startRow + wells.length - 1;
-          html += `<h4>شهر ${ym} - ملخص الآبار</h4><table border="1">
-            <thead>
-              <tr>
-                <th>#</th><th>رقم البئر</th><th>المنطقة</th><th>العميل</th><th>أيام الإنتاج</th>
-                <th>فتاتي (m)</th><th>كور (m)</th><th>الإجمالي الفعلي (m)</th><th>قابل للمطالبة (m)</th><th>قيد الحفر WIP (m)</th><th>الحالة</th>
-              </tr>
-            </thead><tbody>`;
-          wells.forEach((w, i) => {
-            html += `<tr>
-              <td>${i + 1}</td><td>${w.wellNo}</td><td>${w.area}</td><td>${w.client}</td><td>${w.daysSet.size}</td>
-              <td>${w.cuttings}</td><td>${w.core}</td><td>${w.actual}</td><td>${w.billable}</td><td>${w.wip}</td>
-              <td>${w.lastStatus === "completed" ? "مكتمل" : "قيد الحفر"}</td>
-            </tr>`;
-          });
-          if (wells.length > 0) {
-            html += `<tr>
-              <td colspan="5">الإجمالي</td>
-              <td>=SUM(F${startRow}:F${endRow})</td>
-              <td>=SUM(G${startRow}:G${endRow})</td>
-              <td>=SUM(H${startRow}:H${endRow})</td>
-              <td>=SUM(I${startRow}:I${endRow})</td>
-              <td>=SUM(J${startRow}:J${endRow})</td>
-              <td></td>
-            </tr>`;
-          }
-          html += `</tbody></table><br>`;
-        } else {
-          const startRow = 6;
-          const endRow = startRow + mRows.length - 1;
-          html += `<h4>شهر ${ym} - حفر يومي</h4><table border="1">
-            <thead>
-              <tr>
-                <th>#</th><th>التاريخ</th><th>العميل</th><th>المنطقة</th><th>رقم البئر</th>
-                <th>فتاتي (m)</th><th>كور (m)</th><th>الإجمالي الفعلي (m)</th><th>قابل للمطالبة (m)</th><th>قيد الحفر WIP (m)</th><th>الحالة</th>
-              </tr>
-            </thead><tbody>`;
-          mRows.forEach((r, i) => {
-            const cut = Number(r.cuttingsMeters) || 0;
-            const cor = Number(r.coreMeters) || 0;
-            const tot = cut + cor;
-            const bill = r.status === "completed" ? tot : 0;
-            const wip = r.status === "completed" ? 0 : tot;
-            html += `<tr>
-              <td>${i + 1}</td><td>${r.date}</td><td>${r.client || ""}</td><td>${r.area || ""}</td><td>${r.wellNo || ""}</td>
-              <td>${cut}</td><td>${cor}</td><td>${tot}</td><td>${bill}</td><td>${wip}</td>
-              <td>${r.status === "completed" ? "مكتمل" : "قيد الحفر"}</td>
-            </tr>`;
-          });
-          if (mRows.length > 0) {
-            html += `<tr>
-              <td colspan="5">الإجمالي</td>
-              <td>=SUM(F${startRow}:F${endRow})</td>
-              <td>=SUM(G${startRow}:G${endRow})</td>
-              <td>=SUM(H${startRow}:H${endRow})</td>
-              <td>=SUM(I${startRow}:I${endRow})</td>
-              <td>=SUM(J${startRow}:J${endRow})</td>
-              <td></td>
-            </tr>`;
-          }
-          html += `</tbody></table><br>`;
-        }
-      });
-    }
-
-    html += `</body></html>`;
-    const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Sadn_Engineering_${reportFilter.viewType}_${range.start}_to_${range.end}.xls`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast("تم تصدير ملف Excel بنجاح");
-  }
-
-  function renderTechnicalReportsView() {
-    const user = getCurrentUser();
-    const canUpload = user && user.role !== "Customer" && user.role !== "visitot";
-    const visibleReports = db.reports.filter(rep => {
-      if (user && user.role === "Customer") {
-        const tag = (user.clientTag || user.name || "").trim().toLowerCase();
-        return tag && (rep.client || "").trim().toLowerCase() === tag;
-      }
-      return true;
-    });
-
-    return `
-      ${canUpload ? `
-      <div class="card">
-        <h3 class="card-title">إضافة تقرير فني جديد — سادن للهندسة</h3>
-        <form id="report-form" class="filter-bar">
-          <div class="field" style="margin:0;">
-            <label>عنوان التقرير</label>
-            <input id="rep-title" type="text" required placeholder="مثال: تقرير جسات قطاع أ">
-          </div>
-          <div class="field" style="margin:0;">
-            <label>العميل</label>
-            <input id="rep-client" type="text" placeholder="اسم العميل">
-          </div>
-          <div class="field" style="margin:0;">
-            <label>التاريخ</label>
-            <input id="rep-date" type="date" value="${TODAY_STR}" max="${TODAY_STR}" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">حفظ التقرير</button>
-          </div>
-        </form>
-      </div>` : ""}
-
-      <div class="card">
-        <h3 class="card-title">سجل التقارير الفنية</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>#</th><th>العنوان</th><th>العميل</th><th>التاريخ</th></tr>
-            </thead>
-            <tbody>
-              ${visibleReports.length ? visibleReports.map((rep, idx) => `
-                <tr><td>${idx + 1}</td><td>${rep.title}</td><td>${rep.client || "-"}</td><td>${rep.date}</td></tr>
-              `).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">لا توجد تقارير مسجلة بعد.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  function bindTechnicalReportsEvents() {
-    const form = document.getElementById("report-form");
-    if (!form) return;
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      db.reports.push({
-        id: `rep-${Date.now()}`,
-        title: document.getElementById("rep-title").value.trim(),
-        client: document.getElementById("rep-client").value.trim(),
-        date: document.getElementById("rep-date").value
-      });
-      saveDB();
-      showToast("تم إضافة التقرير الفني");
-      renderActiveView();
-    });
-  }
-
-  // Strict downward-only hierarchical user management (never shows higher tiers including Web.Eng)
-  function renderUsersView() {
-    const me = getCurrentUser();
-    if (!me || me.role === "Customer" || me.role === "visitot") {
-      return `<div class="card">غير مصرح لك بإدارة المستخدمين.</div>`;
-    }
-
-    const myRank = getRoleObj(me.role).rank;
-    const allowedTargetRoles = ROLES.filter(r => r.rank > myRank);
-    const manageableUsers = db.users.filter(u => u.id !== me.id && getRoleObj(u.role).rank > myRank);
-
-    return `
-      ${allowedTargetRoles.length ? `
-      <div class="card">
-        <h3 class="card-title">إضافة مستخدم جديد (في مستوى أدنى من صلاحيتك فقط)</h3>
-        <form id="create-user-form" class="filter-bar">
-          <div class="field" style="margin:0;">
-            <label>الاسم الكامل</label>
-            <input id="nu-name" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>اسم المستخدم</label>
-            <input id="nu-username" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>كلمة المرور</label>
-            <input id="nu-password" type="text" required>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>الصلاحية</label>
-            <select id="nu-role">
-              ${allowedTargetRoles.map(r => `<option value="${r.code}">${r.labelAr} (${r.code})</option>`).join("")}
-            </select>
-          </div>
-          <div class="field" style="margin:0;">
-            <label>جهة / اسم العميل (للعملاء)</label>
-            <input id="nu-client-tag" type="text" placeholder="اختياري">
-          </div>
-          <div class="field" style="margin:0;">
-            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إضافة المستخدم</button>
-          </div>
-        </form>
-      </div>` : ""}
-
-      <div class="card">
-        <h3 class="card-title">المستخدمون التابعون لصلاحيتك (المستويات الأدنى فقط)</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>الاسم</th>
-                <th>اسم المستخدم</th>
-                <th>كلمة المرور</th>
-                <th>الصلاحية</th>
-                <th>جهة العميل</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${manageableUsers.length ? manageableUsers.map((u, idx) => {
-                const rObj = getRoleObj(u.role);
-                return `
-                  <tr>
-                    <td>${idx + 1}</td>
-                    <td><input class="edit-u-name" data-id="${u.id}" type="text" value="${u.name}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td><input class="edit-u-user" data-id="${u.id}" type="text" value="${u.username}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td><input class="edit-u-pass" data-id="${u.id}" type="text" value="${u.password}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td><span class="badge badge-role">${rObj.labelAr} (${u.role})</span></td>
-                    <td><input class="edit-u-tag" data-id="${u.id}" type="text" value="${u.clientTag || ""}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></td>
-                    <td style="display:flex;gap:6px;">
-                      <button class="btn btn-sm btn-primary save-u-btn" data-id="${u.id}">حفظ</button>
-                      <button class="btn btn-sm btn-danger del-u-btn" data-id="${u.id}">حذف</button>
-                    </td>
-                  </tr>
-                `;
-              }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا يوجد مستخدمون أدنى رتبة مضافون حالياً.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  function bindUsersEvents() {
-    const me = getCurrentUser();
-    const myRank = me ? getRoleObj(me.role).rank : 999;
-
-    const form = document.getElementById("create-user-form");
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const username = document.getElementById("nu-username").value.trim();
-        const roleCode = document.getElementById("nu-role").value;
-        if (getRoleObj(roleCode).rank <= myRank) {
-          showToast("لا يمكن إنشاء مستخدم بنفس رتبتك أو أعلى منها");
-          return;
-        }
-        if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم بالفعل");
-          return;
-        }
-        db.users.push({
-          id: `u-${Date.now()}`,
-          name: document.getElementById("nu-name").value.trim(),
-          username,
-          password: document.getElementById("nu-password").value,
-          role: roleCode,
-          branchId: me.branchId || "eg-mining-aswan",
-          clientTag: document.getElementById("nu-client-tag").value.trim(),
-          avatar: ""
-        });
-        saveDB();
-        showToast("تمت إضافة المستخدم بنجاح");
-        renderActiveView();
-      });
-    }
-
-    document.querySelectorAll(".save-u-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.id;
-        const target = db.users.find(u => u.id === id);
-        if (!target || target.role === "Web.Eng" || getRoleObj(target.role).rank <= myRank) return;
-
-        const nameVal = document.querySelector(`.edit-u-name[data-id="${id}"]`).value.trim();
-        const userVal = document.querySelector(`.edit-u-user[data-id="${id}"]`).value.trim();
-        const passVal = document.querySelector(`.edit-u-pass[data-id="${id}"]`).value;
-        const tagVal = document.querySelector(`.edit-u-tag[data-id="${id}"]`).value.trim();
-
-        if (!nameVal || !userVal || !passVal) {
-          showToast("يرجى استكمال الاسم واسم المستخدم وكلمة المرور");
-          return;
-        }
-        if (db.users.some(u => u.id !== id && u.username.toLowerCase() === userVal.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم لحساب آخر");
-          return;
-        }
-
-        target.name = nameVal;
-        target.username = userVal;
-        target.password = passVal;
-        target.clientTag = tagVal;
-        saveDB();
-        showToast("تم تحديث بيانات المستخدم");
-      });
-    });
-
-    document.querySelectorAll(".del-u-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.id;
-        const target = db.users.find(u => u.id === id);
-        if (!target || target.role === "Web.Eng" || getRoleObj(target.role).rank <= myRank) return;
-        db.users = db.users.filter(u => u.id !== id);
-        saveDB();
-        showToast("تم حذف المستخدم");
-        renderActiveView();
-      });
-    });
-  }
-
-  // Personal Profile (opened by clicking user avatar)
-  function renderProfileView() {
-    const user = getCurrentUser();
-    if (!user) return "";
-    const rObj = getRoleObj(user.role);
-
-    return `
-      <div class="card" style="max-width:640px;">
-        <h3 class="card-title">الصفحة الشخصية — ${rObj.labelAr} (${user.role})</h3>
-        <form id="profile-form">
-          <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
-            <div id="prof-preview-avatar" class="avatar" style="width:72px;height:72px;font-size:1.5rem;">
-              ${user.avatar ? `<img src="${user.avatar}" alt="${user.name}">` : getInitials(user.name)}
-            </div>
-            <div>
-              <label for="prof-photo-input" class="btn btn-sm">اختيار / تغيير الصورة الشخصية</label>
-              <input id="prof-photo-input" type="file" accept="image/*" class="hidden">
-              <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">يمكنك رفع صورة شخصية من جهازك</div>
-            </div>
-          </div>
-
-          <div class="field">
-            <label>الاسم</label>
-            <input id="prof-name" type="text" value="${user.name}" required>
-          </div>
-          <div class="field">
-            <label>اسم المستخدم</label>
-            <input id="prof-username" type="text" value="${user.username}" required>
-          </div>
-          <div class="field">
-            <label>كلمة المرور</label>
-            <input id="prof-password" type="text" value="${user.password}" required>
-          </div>
-
-          <button type="submit" class="btn btn-primary">حفظ بياناتي الشخصية</button>
-        </form>
-      </div>
-    `;
-  }
-
-  function bindProfileEvents() {
-    const user = getCurrentUser();
-    if (!user) return;
-    let pendingAvatar = user.avatar || "";
-
-    const photoInput = document.getElementById("prof-photo-input");
-    const preview = document.getElementById("prof-preview-avatar");
-
-    if (photoInput) {
-      photoInput.addEventListener("change", () => {
-        const file = photoInput.files && photoInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingAvatar = String(reader.result || "");
-          preview.innerHTML = `<img src="${pendingAvatar}" alt="${user.name}">`;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    const form = document.getElementById("profile-form");
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const newName = document.getElementById("prof-name").value.trim();
-        const newUser = document.getElementById("prof-username").value.trim();
-        const newPass = document.getElementById("prof-password").value;
-
-        if (!newName || !newUser || !newPass) {
-          showToast("يرجى عدم ترك الحقول فارغة");
-          return;
-        }
-        if (db.users.some(u => u.id !== user.id && u.username.toLowerCase() === newUser.toLowerCase())) {
-          showToast("اسم المستخدم مستخدم بالفعل");
-          return;
-        }
-
-        user.name = newName;
-        user.username = newUser;
-        user.password = newPass;
-        user.avatar = pendingAvatar;
-        saveDB();
-        renderShellChrome();
-        showToast("تم حفظ بياناتك الشخصية وصورتك بنجاح");
-      });
-    }
-  }
-
-  // Site Owner (Web.Eng) Appearance & Theme Studio
-  function renderAppearanceView() {
-    const user = getCurrentUser();
-    if (!user || user.role !== "Web.Eng") {
-      return `<div class="card">هذه الصفحة مخصصة لصاحب الموقع (Web.Eng) فقط.</div>`;
-    }
-    const a = db.appearance;
-
-    return `
-      <div class="card">
-        <h3 class="card-title">تعديل شكل وهوية الموقع (صاحب الموقع — Web.Eng)</h3>
-        <form id="appearance-form">
-          <div class="filter-bar">
-            <div class="field" style="margin:0;">
-              <label>اسم الموقع / العلامة</label>
-              <input id="app-brand-name" type="text" value="${a.brandName}" required>
-            </div>
-            <div class="field" style="margin:0;">
-              <label>اللون الرئيسي (Accent)</label>
-              <input id="app-accent" type="color" value="${a.accent}" style="height:42px;padding:4px;">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>لون الخلفية الداكنة</label>
-              <input id="app-bg-dark" type="color" value="${a.bgDark}" style="height:42px;padding:4px;">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>لون البطاقات الداكنة</label>
-              <input id="app-surface-dark" type="color" value="${a.surfaceDark}" style="height:42px;padding:4px;">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>استدارة الحواف (px)</label>
-              <input id="app-radius" type="number" min="0" max="28" value="${a.radius}">
-            </div>
-            <div class="field" style="margin:0;">
-              <label>مقياس حجم الخط</label>
-              <select id="app-scale">
-                <option value="0.92" ${Number(a.scale) === 0.92 ? "selected" : ""}>صغير (92%)</option>
-                <option value="1" ${Number(a.scale) === 1 ? "selected" : ""}>افتراضي (100%)</option>
-                <option value="1.08" ${Number(a.scale) === 1.08 ? "selected" : ""}>كبير (108%)</option>
-              </select>
-            </div>
-            <div class="field" style="margin:0;">
-              <label>شعار الموقع (Logo)</label>
-              <input id="app-logo-file" type="file" accept="image/*">
-            </div>
-          </div>
-
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-            <button type="submit" class="btn btn-primary">حفظ وتطبيق الشكل</button>
-            <button type="button" id="app-reset-btn" class="btn">استعادة الشكل الافتراضي</button>
-          </div>
-        </form>
-      </div>
-    `;
-  }
-
-  function bindAppearanceEvents() {
-    const user = getCurrentUser();
-    if (!user || user.role !== "Web.Eng") return;
-
-    let tempLogo = db.appearance.logoData || "";
-    const logoInput = document.getElementById("app-logo-file");
-    if (logoInput) {
-      logoInput.addEventListener("change", () => {
-        const f = logoInput.files && logoInput.files[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          tempLogo = String(reader.result || "");
-        };
-        reader.readAsDataURL(f);
-      });
-    }
-
-    const form = document.getElementById("appearance-form");
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        db.appearance.brandName = document.getElementById("app-brand-name").value.trim() || "سادن للهندسة";
-        db.appearance.accent = document.getElementById("app-accent").value;
-        db.appearance.bgDark = document.getElementById("app-bg-dark").value;
-        db.appearance.surfaceDark = document.getElementById("app-surface-dark").value;
-        db.appearance.radius = Number(document.getElementById("app-radius").value) || 14;
-        db.appearance.scale = Number(document.getElementById("app-scale").value) || 1;
-        db.appearance.logoData = tempLogo;
-        saveDB();
-        applyAppearance();
-        renderShellChrome();
-        showToast("تم حفظ وتطبيق مظهر الموقع بنجاح");
-      });
-    }
-
-    const resetBtn = document.getElementById("app-reset-btn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        const keepLang = db.appearance.lang;
-        const keepMode = db.appearance.themeMode;
-        db.appearance = { ...DEFAULT_APPEARANCE, lang: keepLang, themeMode: keepMode };
-        saveDB();
-        applyAppearance();
-        renderShellChrome();
-        renderActiveView();
-        showToast("تمت استعادة الشكل الافتراضي");
-      });
-    }
-  }
-
-  // Global Chrome Listeners
-  document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
-  document.getElementById("logout-btn").addEventListener("click", logout);
-
-  document.getElementById("toggle-collapse-btn").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.toggle("collapsed");
-  });
-
-  document.getElementById("mobile-menu-btn").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.toggle("mobile-hidden");
-  });
-
-  const openMyProfile = () => {
-    activeNav = "profile";
-    activeSubtab = "me";
-    renderShellChrome();
-    renderActiveView();
-  };
-  document.getElementById("avatar-profile-trigger").addEventListener("click", openMyProfile);
-  document.getElementById("top-avatar-btn").addEventListener("click", openMyProfile);
-
-  document.getElementById("theme-toggle-btn").addEventListener("click", () => {
-    db.appearance.themeMode = db.appearance.themeMode === "light" ? "dark" : "light";
-    saveDB();
-    applyAppearance();
-  });
-
-  document.getElementById("lang-toggle-btn").addEventListener("click", () => {
-    db.appearance.lang = db.appearance.lang === "ar" ? "en" : "ar";
-    saveDB();
-    applyAppearance();
-    renderShellChrome();
-    renderActiveView();
-  });
-
-  // Boot: always require explicit login unless a session is active in sessionStorage
-  applyAppearance();
-  const savedSessionUserId = sessionStorage.getItem(SESSION_KEY);
-  if (savedSessionUserId && db.users.some(u => u.id === savedSessionUserId)) {
-    currentUserId = savedSessionUserId;
-    enterApp();
-  } else {
-    logout();
-  }
-})();
+// ===== الإعدادات: ضع مفتاح Publishable فقط (لا تضع service_role أبداً) =====
+const SB_URL='https://bkplimsdvzzsieocnqny.supabase.co';
+const SB_KEY='PUT_PUBLISHABLE_KEY_HERE';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+// ==========================================================================
+const $=s=>document.querySelector(s),app=$('#app'),rows={};
+let me=null,prof=null,cfg={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3500)};
+const isAdmin=()=>prof?.role==='admin'&&prof?.status==='approved';
+const fd=d=>d?new Date(d).toLocaleDateString('ar-EG'):'';
+const ST={pending:'قيد المراجعة',approved:'مفعّل',rejected:'مرفوض',suspended:'معلّق'};
+const ENT={
+ services:{t:'الخدمات',f:[['title','الاسم'],['category','التصنيف'],['description','الوصف','ta'],['image_url','الصورة','img'],['sort_order','الترتيب','num']]},
+ projects:{t:'المشروعات',f:[['title','الاسم'],['category','التصنيف'],['location','الموقع'],['status','الحالة','sel'],['start_date','تاريخ البداية','date'],['completion_date','تاريخ الانتهاء','date'],['description','الوصف','ta'],['cover_image','صورة الغلاف','img']]},
+ announcements:{t:'الأخبار',f:[['title','العنوان'],['content','المحتوى','ta'],['image_url','الصورة','img']]}};
+const SET=[['site_name','اسم الموقع'],['logo_url','اللوجو','img'],['hero_title','عنوان الواجهة'],['hero_text','وصف الواجهة','ta'],['about_text','نبذة عنا','ta'],['vision','الرؤية','ta'],['mission','الرسالة','ta'],['email','البريد'],['phone','الهاتف'],['address','العنوان'],['facebook','رابط فيسبوك'],['linkedin','رابط لينكدإن'],['footer_text','نص التذييل'],['seo_title','SEO Title'],['seo_description','SEO Description','ta']];
+
+async function init(){
+ await loadAuth();await loadCfg();
+ sb.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){location.hash='#/reset'}});
+ addEventListener('hashchange',route);route();
+}
+async function loadAuth(){
+ const {data:{session}}=await sb.auth.getSession();me=session?.user||null;prof=null;
+ if(me){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=data}
+}
+async function loadCfg(){
+ const {data,error}=await sb.from('site_settings').select('*');cfg={};
+ if(error)toast('تعذر الاتصال بقاعدة البيانات: '+error.message);
+ (data||[]).forEach(r=>cfg[r.setting_key]=r.setting_value);
+ document.title=cfg.seo_title||cfg.site_name||'SADN Engineering Portal';
+ let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement('meta');m.name='description';document.head.append(m)}m.content=cfg.seo_description||'';
+ $('#foot').innerHTML=esc(cfg.footer_text||'© SADN Engineering Portal')+(cfg.email?` · ${esc(cfg.email)}`:'')+(cfg.phone?` · ${esc(cfg.phone)}`:'');
+}
+function nav(){
+ const l=[['','الرئيسية'],['about','من نحن'],['services','الخدمات'],['projects','المشروعات'],['news','الأخبار'],['contact','تواصل معنا']];
+ let r=me?`<a href="#/account">حسابي</a>${isAdmin()?'<a href="#/admin"><b style="color:var(--gold)">لوحة التحكم</b></a>':''}<a href="#" onclick="out();return false">تسجيل الخروج</a>`:'<a href="#/login">تسجيل الدخول</a><a href="#/register">إنشاء حساب</a>';
+ $('#nav').innerHTML=`<a class="brand" href="#/">${cfg.logo_url?`<img src="${esc(cfg.logo_url)}">`:''}${esc(cfg.site_name||'SADN Engineering Portal')}</a><div class="sp"></div>`+l.map(x=>`<a href="#/${x[0]}">${x[1]}</a>`).join('')+r;
+}
+async function out(){await sb.auth.signOut();me=prof=null;location.hash='#/';route()}
+async function route(){
+ const h=(location.hash||'#/').slice(2).split('?')[0]||'home';
+ nav();app.innerHTML='<p class="c">جارٍ التحميل…</p>';
+ try{await (P[h]||P.home)()}catch(e){app.innerHTML=`<p class="c">حدث خطأ: ${esc(e.message)}</p>`}
+ scrollTo(0,0);
+}
+async function pub(tb,o){const {data,error}=await sb.from(tb).select('*').eq('published',true).order(o,{ascending:o==='sort_order'});if(error)toast(error.message);rows[tb]=data||[];return rows[tb]}
+const card=(tb,r,img,sub)=>`<div class="card" onclick="show('${tb}','${r.id}')">${r[img]?`<img loading="lazy" src="${esc(r[img])}">`:''}<div class="p"><h3>${esc(r.title)}</h3><small>${esc(sub||'')}</small><p>${esc(r.description||r.content||'')}</p></div></div>`;
+function show(tb,id,o){
+ const r=o||rows[tb].find(x=>x.id===id);const img=r.image_url||r.cover_image;
+ $('#modal').innerHTML=`<div class="md" onclick="if(event.target===this)this.remove()"><div>${img?`<img src="${esc(img)}">`:''}<h2>${esc(r.title)}</h2>
+ <p class="mu">${[r.category,r.location,r.status,r.start_date&&'من '+fd(r.start_date),r.completion_date&&'إلى '+fd(r.completion_date)].filter(Boolean).map(esc).join(' · ')}</p>
+ <p style="white-space:pre-wrap">${esc(r.description||r.content||'')}</p><button class="btn g" onclick="this.closest('.md').remove()">إغلاق</button></div></div>`;
+}
+const P={
+ async home(){
+  const [s,p,n]=await Promise.all([pub('services','sort_order'),pub('projects','created_at'),pub('announcements','created_at')]);
+  app.innerHTML=`<section class="hero"><h1>${esc(cfg.hero_title||cfg.site_name||'SADN Engineering Portal')}</h1><p>${esc(cfg.hero_text||'')}</p>
+  <a class="btn" href="#/services">خدماتنا</a> <a class="btn g" href="#/projects">مشروعاتنا</a> <a class="btn g" href="#/contact">تواصل معنا</a></section>
+  <h2>الخدمات</h2><div class="grid">${s.slice(0,3).map(r=>card('services',r,'image_url',r.category)).join('')||'<p class="mu">لا توجد خدمات منشورة بعد.</p>'}</div>
+  <h2>المشروعات</h2><div class="grid">${p.slice(0,3).map(r=>card('projects',r,'cover_image',r.category)).join('')||'<p class="mu">لا توجد مشروعات منشورة بعد.</p>'}</div>
+  <h2>آخر الأخبار</h2><div class="grid">${n.slice(0,3).map(r=>card('announcements',r,'image_url',fd(r.created_at))).join('')||'<p class="mu">لا توجد أخبار بعد.</p>'}</div>`;
+ },
+ async about(){app.innerHTML=`<h2>من نحن</h2><p style="white-space:pre-wrap">${esc(cfg.about_text||'')}</p><h2>الرؤية</h2><p>${esc(cfg.vision||'')}</p><h2>الرسالة</h2><p>${esc(cfg.mission||'')}</p>`},
+ async services(){const s=await pub('services','sort_order');app.innerHTML=`<h2>الخدمات الهندسية</h2><div class="grid">${s.map(r=>card('services',r,'image_url',r.category)).join('')||'<p class="mu">لا توجد خدمات منشورة.</p>'}</div>`},
+ async news(){const s=await pub('announcements','created_at');app.innerHTML=`<h2>الأخبار والإعلانات</h2><div class="grid">${s.map(r=>card('announcements',r,'image_url',fd(r.created_at))).join('')||'<p class="mu">لا توجد أخبار.</p>'}</div>`},
+ async projects(){
+  const s=await pub('projects','created_at');const u=k=>[...new Set(s.map(x=>x[k]).filter(Boolean))];
+  const opt=a=>'<option value="">الكل</option>'+a.map(x=>`<option>${esc(x)}</option>`).join('');
+  app.innerHTML=`<h2>المشروعات</h2><div class="bar" style="max-width:520px"><select id="fc" onchange="pf()">${opt(u('category'))}</select><select id="fs" onchange="pf()">${opt(u('status'))}</select></div><div class="grid" id="pg"></div>`;
+  window.pf=()=>{const c=$('#fc').value,t=$('#fs').value;$('#pg').innerHTML=s.filter(x=>(!c||x.category===c)&&(!t||x.status===t)).map(r=>card('projects',r,'cover_image',[r.category,r.status].filter(Boolean).join(' · '))).join('')||'<p class="mu">لا نتائج.</p>'};pf();
+ },
+ async contact(){
+  app.innerHTML=`<div class="box" style="max-width:600px"><h2 style="margin-top:0">تواصل معنا</h2><p class="mu">${[cfg.email,cfg.phone,cfg.address].filter(Boolean).map(esc).join(' · ')}</p>
+  ${cfg.facebook?`<a href="${esc(cfg.facebook)}" target="_blank" rel="noopener">فيسبوك</a> `:''}${cfg.linkedin?`<a href="${esc(cfg.linkedin)}" target="_blank" rel="noopener">لينكدإن</a>`:''}
+  <label>الاسم</label><input id="cn"><label>البريد</label><input id="ce" type="email"><label>الهاتف</label><input id="cp"><label>الموضوع</label><input id="cs"><label>الرسالة</label><textarea id="cm" rows="5"></textarea>
+  <button class="btn" onclick="sendMsg(this)">إرسال</button></div>`;
+ },
+ async login(){
+  app.innerHTML=`<div class="box"><h2 style="margin-top:0">تسجيل الدخول</h2><label>البريد</label><input id="e" type="email"><label>كلمة المرور</label><input id="p" type="password">
+  <button class="btn" onclick="login(this)">دخول</button> <a href="#/forgot" class="mu">نسيت كلمة المرور؟</a></div>`;
+ },
+ async register(){
+  app.innerHTML=`<div class="box"><h2 style="margin-top:0">إنشاء حساب</h2><label>الاسم الكامل</label><input id="n"><label>البريد</label><input id="e" type="email">
+  <label>كلمة المرور (8 أحرف على الأقل)</label><input id="p" type="password"><label>تأكيد كلمة المرور</label><input id="p2" type="password"><button class="btn" onclick="reg(this)">إنشاء الحساب</button></div>`;
+ },
+ async forgot(){app.innerHTML=`<div class="box"><h2 style="margin-top:0">استعادة كلمة المرور</h2><label>البريد</label><input id="e" type="email"><button class="btn" onclick="forgot(this)">إرسال الرابط</button></div>`},
+ async reset(){app.innerHTML=`<div class="box"><h2 style="margin-top:0">كلمة مرور جديدة</h2><input id="p" type="password" placeholder="8 أحرف على الأقل"><button class="btn" onclick="resetPw(this)">حفظ</button></div>`},
+ async account(){
+  if(!me){location.hash='#/login';return}
+  app.innerHTML=`<div class="box"><h2 style="margin-top:0">حسابي</h2><p>الاسم: ${esc(prof?.full_name)}</p><p>البريد: ${esc(me.email)}</p>
+  <p>الحالة: <span class="tag">${ST[prof?.status]||'غير معروفة'}</span></p><p>الصلاحية: <span class="tag">${prof?.role==='admin'?'مدير':'مستخدم'}</span></p>
+  ${prof?.status==='pending'?'<p class="mu">حسابك قيد مراجعة المدير.</p>':''}${prof?.status==='rejected'?'<p class="mu">تم رفض طلب التسجيل.</p>':''}${prof?.status==='suspended'?'<p class="mu">حسابك معلّق.</p>':''}</div>`;
+ },
+ async admin(){
+  if(!isAdmin()){app.innerHTML='<p class="c">هذه الصفحة للمدير فقط.</p>';return}
+  const T=[['dash','الرئيسية'],['users','المستخدمون'],['services','الخدمات'],['projects','المشروعات'],['announcements','الأخبار'],['msgs','الرسائل'],['settings','الإعدادات']];
+  app.innerHTML=`<div class="tabs">${T.map(t=>`<button class="btn" id="t_${t[0]}" onclick="tab('${t[0]}')">${t[1]}</button>`).join('')}</div><div id="ab"></div>`;
+  window.tab=async k=>{document.querySelectorAll('.tabs .btn').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));$('#ab').innerHTML='<p class="c">جارٍ التحميل…</p>';
+   try{await (ENT[k]?adminEnt(k):A[k]())}catch(e){$('#ab').innerHTML='<p class="c">خطأ: '+esc(e.message)+'</p>'}};
+  tab('dash');
+ }};
+const A={
+ async dash(){
+  const c=async(tb,f)=>{let q=sb.from(tb).select('*',{count:'exact',head:true});if(f)q=f(q);const {count,error}=await q;if(error)throw error;return count??0};
+  const [u,pe,pr,sv,ms,an]=await Promise.all([c('profiles'),c('profiles',q=>q.eq('status','pending')),c('projects',q=>q.eq('published',true)),c('services'),c('contact_messages',q=>q.eq('status','new')),c('announcements')]);
+  const {data:act}=await sb.from('user_activity').select('*').order('created_at',{ascending:false}).limit(10);
+  const S=(n,l)=>`<div class="stat"><b>${n}</b>${l}</div>`;
+  $('#ab').innerHTML=`<div class="stats">${S(u,'المستخدمون')}${S(pe,'طلبات معلقة')}${S(pr,'مشروعات منشورة')}${S(sv,'الخدمات')}${S(an,'الأخبار')}${S(ms,'رسائل جديدة')}</div><h2>آخر الأنشطة</h2>
+  <div class="tw"><table>${(act||[]).map(a=>`<tr><td>${esc(a.description)}</td><td>${fd(a.created_at)}</td></tr>`).join('')||'<tr><td>لا أنشطة بعد.</td></tr>'}</table></div>`;
+ },
+ async users(){
+  const {data,error}=await sb.from('profiles').select('*').order('created_at',{ascending:false});if(error)throw error;rows.users=data;
+  $('#ab').innerHTML=`<div class="bar"><input id="us" placeholder="بحث بالاسم أو البريد" style="max-width:260px" oninput="ul()"><select id="uf" style="max-width:180px" onchange="ul()"><option value="">كل الحالات</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="tw"><table id="ut"></table></div>`;
+  window.ul=()=>{const s=$('#us').value.toLowerCase(),f=$('#uf').value;
+   $('#ut').innerHTML='<tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الحالة</th><th>الصلاحية</th><th>إجراءات</th></tr>'+rows.users.filter(u=>(!f||u.status===f)&&((u.full_name||'')+(u.email||'')).toLowerCase().includes(s)).map(u=>{
+    const self=u.id===me.id;return `<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${fd(u.created_at)}</td><td><span class="tag">${ST[u.status]||u.status}</span></td><td>${u.role==='admin'?'مدير':'مستخدم'}</td><td>${self?'<span class="mu">أنت</span>':
+    `${u.status!=='approved'?`<button class="btn s" onclick="setU('${u.id}',{status:'approved'})">قبول</button> `:''}${u.status==='pending'?`<button class="btn s r" onclick="setU('${u.id}',{status:'rejected'})">رفض</button> `:''}${u.status==='approved'?`<button class="btn s g" onclick="setU('${u.id}',{status:'suspended'})">تعليق</button> `:''}
+    <button class="btn s g" onclick="setU('${u.id}',{role:'${u.role==='admin'?'user':'admin'}'})">${u.role==='admin'?'سحب الإدارة':'ترقية لمدير'}</button> <button class="btn s r" onclick="delU('${u.id}')">حذف</button>`}</td></tr>`}).join('')};ul();
+ },
+ async msgs(){
+  const {data,error}=await sb.from('contact_messages').select('*').order('created_at',{ascending:false});if(error)throw error;
+  $('#ab').innerHTML=`<div class="tw"><table><tr><th>المرسل</th><th>الموضوع والرسالة</th><th>التاريخ</th><th>الحالة</th><th></th></tr>${data.map(m=>`<tr><td>${esc(m.name)}<br><small>${esc(m.email)} ${esc(m.phone)}</small></td><td><b>${esc(m.subject)}</b><br>${esc(m.message)}</td><td>${fd(m.created_at)}</td>
+  <td><select onchange="msgSt('${m.id}',this.value)">${[['new','جديدة'],['read','مقروءة'],['replied','تم الرد']].map(s=>`<option value="${s[0]}" ${m.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></td><td><button class="btn s r" onclick="delRow('contact_messages','${m.id}','msgs')">حذف</button></td></tr>`).join('')||'<tr><td>لا رسائل.</td></tr>'}</table></div>`;
+ },
+ async settings(){
+  $('#ab').innerHTML=`<div class="box" style="max-width:700px;margin:0">${SET.map(([k,l,t])=>`<label>${l}</label>${fld('s_'+k,cfg[k]||'',t)}`).join('')}<button class="btn" onclick="saveSet(this)">حفظ الإعدادات</button></div>`;
+ }};
+function fld(id,v,t,opts){
+ if(t==='ta')return `<textarea id="${id}" rows="4">${esc(v)}</textarea>`;
+ if(t==='img')return `<input id="${id}" type="hidden" value="${esc(v)}"><div id="${id}_p">${v?`<img src="${esc(v)}" style="height:70px;border-radius:8px">`:''}</div><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="upl(this,'${id}')">`;
+ if(t==='sel')return `<select id="${id}">${['قيد التنفيذ','منتهي','قادم','متوقف'].map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+ return `<input id="${id}" type="${t==='num'?'number':t==='date'?'date':'text'}" value="${esc(v)}">`;
+}
+async function upl(inp,id){
+ const f=inp.files[0];if(!f)return;
+ if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type))return toast('نوع الملف غير مسموح');
+ if(f.size>5*1024*1024)return toast('الحجم الأقصى 5MB');
+ toast('جارٍ الرفع…');const path=`${Date.now()}-${f.name.replace(/[^\w.\-]/g,'_')}`;
+ const {error}=await sb.storage.from('site-assets').upload(path,f,{contentType:f.type});
+ if(error)return toast('فشل الرفع: '+error.message);
+ const url=sb.storage.from('site-assets').getPublicUrl(path).data.publicUrl;
+ $('#'+id).value=url;$('#'+id+'_p').innerHTML=`<img src="${url}" style="height:70px;border-radius:8px">`;toast('تم الرفع');
+}
+const log=(t,d)=>sb.from('user_activity').insert({user_id:me.id,activity_type:t,description:d});
+async function adminEnt(tb){
+ const E=ENT[tb];const {data,error}=await sb.from(tb).select('*').order('created_at',{ascending:false});if(error)throw error;rows[tb]=data;
+ $('#ab').innerHTML=`<div class="bar"><h2 style="margin:0">${E.t}</h2><button class="btn" onclick="edit('${tb}')">+ إضافة</button></div><br><div class="tw"><table><tr><th>العنوان</th><th>التاريخ</th><th>النشر</th><th></th></tr>${data.map(r=>`<tr><td>${esc(r.title)}</td><td>${fd(r.created_at)}</td>
+ <td><button class="btn s ${r.published?'':'g'}" onclick="togPub('${tb}','${r.id}',${!r.published})">${r.published?'منشور':'مسودة'}</button></td><td><button class="btn s g" onclick="edit('${tb}','${r.id}')">تعديل</button> <button class="btn s r" onclick="delRow('${tb}','${r.id}','${tb}')">حذف</button></td></tr>`).join('')||'<tr><td>لا بيانات.</td></tr>'}</table></div>`;
+}
+function edit(tb,id){
+ const E=ENT[tb],r=id?rows[tb].find(x=>x.id===id):{};
+ $('#modal').innerHTML=`<div class="md"><div><h3 style="margin-top:0">${id?'تعديل':'إضافة'} - ${E.t}</h3>${E.f.map(([k,l,t])=>`<label>${l}</label>${fld('f_'+k,r[k]??'',t)}`).join('')}
+ <label><input type="checkbox" id="f_pub" style="width:auto" ${r.published?'checked':''}> منشور (وإلا يبقى مسودة)</label><br><br>
+ <button class="btn" onclick="save('${tb}','${id||''}',this)">حفظ</button> <button class="btn g" onclick="prev('${tb}')">معاينة</button> <button class="btn g" onclick="$('#modal').innerHTML=''">إلغاء</button></div></div>`;
+}
+const collect=tb=>{const o={};for(const [k,,t] of ENT[tb].f){let v=$('#f_'+k).value;if(t==='num')v=v===''?0:+v;else if(t==='date'&&!v)v=null;o[k]=v}return o};
+function prev(tb){const o=collect(tb);const h=$('#modal').innerHTML;show(tb,null,o);const m=$('#modal').lastElementChild;m.style.zIndex=40;m.onclick=e=>{if(e.target===m)m.remove()}}
+async function save(tb,id,b){
+ const o=collect(tb);if(!String(o.title||'').trim())return toast('العنوان مطلوب');
+ o.published=$('#f_pub').checked;o.updated_at=new Date().toISOString();b.disabled=true;
+ const {error}=id?await sb.from(tb).update(o).eq('id',id):await sb.from(tb).insert(o);b.disabled=false;
+ if(error)return toast('فشل الحفظ: '+error.message);
+ log('save',(id?'تعديل ':'إضافة ')+ENT[tb].t+': '+o.title);$('#modal').innerHTML='';toast('تم الحفظ');adminEnt(tb);
+}
+async function togPub(tb,id,v){const {error}=await sb.from(tb).update({published:v}).eq('id',id);if(error)return toast(error.message);log('publish',(v?'نشر':'إلغاء نشر')+' في '+ENT[tb].t);adminEnt(tb)}
+async function delRow(tb,id,back){
+ if(!confirm('هل تريد الحذف نهائياً؟'))return;const {error}=await sb.from(tb).delete().eq('id',id);if(error)return toast(error.message);
+ log('delete','حذف من '+tb);toast('تم الحذف');tab(back);
+}
+async function msgSt(id,s){const {error}=await sb.from('contact_messages').update({status:s}).eq('id',id);toast(error?error.message:'تم التحديث')}
+async function setU(id,patch){const {error}=await sb.from('profiles').update(patch).eq('id',id);if(error)return toast(error.message);log('user','تغيير مستخدم: '+JSON.stringify(patch));toast('تم');tab('users')}
+async function delU(id){
+ if(!confirm('حذف الحساب نهائياً؟'))return;
+ const {data,error}=await sb.functions.invoke('admin-users',{body:{action:'delete',user_id:id}});
+ if(error||data?.error)return toast('فشل الحذف: '+(data?.error||error.message));log('user','حذف مستخدم');toast('تم الحذف');tab('users');
+}
+async function saveSet(b){
+ b.disabled=true;const up=SET.map(([k])=>({setting_key:k,setting_value:$('#s_'+k).value,updated_at:new Date().toISOString()}));
+ const {error}=await sb.from('site_settings').upsert(up,{onConflict:'setting_key'});b.disabled=false;
+ if(error)return toast('فشل الحفظ: '+error.message);await loadCfg();nav();log('settings','تعديل إعدادات الموقع');toast('تم حفظ الإعدادات');
+}
+async function sendMsg(b){
+ const o={name:$('#cn').value.trim(),email:$('#ce').value.trim(),phone:$('#cp').value.trim(),subject:$('#cs').value.trim(),message:$('#cm').value.trim()};
+ if(!o.name||!/^\S+@\S+\.\S+$/.test(o.email)||!o.message)return toast('أكمل الاسم وبريداً صحيحاً والرسالة');
+ b.disabled=true;const {error}=await sb.from('contact_messages').insert(o);b.disabled=false;
+ if(error)return toast('فشل الإرسال: '+error.message);toast('تم إرسال رسالتك');['cn','ce','cp','cs','cm'].forEach(i=>$('#'+i).value='');
+}
+async function login(b){
+ b.disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});b.disabled=false;
+ if(error)return toast('بيانات الدخول غير صحيحة');
+ await loadAuth();location.hash=isAdmin()?'#/admin':'#/account';route();
+}
+async function reg(b){
+ const n=$('#n').value.trim(),e=$('#e').value.trim(),p=$('#p').value;
+ if(!n||!e)return toast('أكمل البيانات');if(p.length<8)return toast('كلمة المرور قصيرة');if(p!==$('#p2').value)return toast('كلمتا المرور غير متطابقتين');
+ b.disabled=true;const {data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});b.disabled=false;
+ if(error)return toast(error.message);
+ app.innerHTML=`<div class="box"><h2 style="margin-top:0">تم إنشاء الحساب</h2><p>${data.session?'حسابك قيد مراجعة المدير.':'تحقق من بريدك لتأكيد الحساب، ثم سيراجع المدير طلبك.'}</p></div>`;
+ if(data.session){await loadAuth();nav()}
+}
+async function forgot(b){
+ const {error}=await sb.auth.resetPasswordForEmail($('#e').value.trim(),{redirectTo:location.origin+location.pathname});
+ toast(error?error.message:'إن كان البريد مسجلاً فقد أُرسل الرابط');
+}
+async function resetPw(b){
+ const p=$('#p').value;if(p.length<8)return toast('كلمة المرور قصيرة');
+ const {error}=await sb.auth.updateUser({password:p});if(error)return toast(error.message);toast('تم التغيير');await loadAuth();location.hash='#/account';
+}
+init();
 </script>
 </body>
 </html>
