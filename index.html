@@ -65,7 +65,7 @@
     display: none !important;
   }
 
-  /* Login Gate */
+  /* Auth Gate */
   .auth-wrap {
     min-height: 100vh;
     display: flex;
@@ -77,12 +77,38 @@
 
   .auth-card {
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 28px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+
+  .auth-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .auth-switch button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .auth-switch button.active {
+    background: var(--accent);
+    color: var(--accent-text);
   }
 
   .brand-row {
@@ -172,6 +198,16 @@
     background: rgba(239, 68, 68, 0.15);
     border: 1px solid rgba(239, 68, 68, 0.4);
     color: #fecaca;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+
+  .ok-msg {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
     padding: 10px 12px;
     border-radius: 10px;
     font-size: 0.9rem;
@@ -531,7 +567,7 @@
 </head>
 <body>
 
-<!-- Mandatory Authentication Screen -->
+<!-- Authentication & Sign-Up Screen -->
 <section id="login-screen" class="auth-wrap">
   <div class="auth-card">
     <div class="brand-row" style="justify-content:space-between;">
@@ -545,8 +581,15 @@
       <span id="login-sync-status" class="sync-pill offline">وضع محلي</span>
     </div>
 
-    <div id="login-error" class="err-msg hidden"></div>
+    <div class="auth-switch">
+      <button type="button" id="tab-auth-login" class="active">تسجيل الدخول</button>
+      <button type="button" id="tab-auth-signup">إنشاء حساب</button>
+    </div>
 
+    <div id="login-error" class="err-msg hidden"></div>
+    <div id="auth-success" class="ok-msg hidden"></div>
+
+    <!-- Login Form -->
     <form id="login-form" autocomplete="off">
       <div class="field">
         <label for="login-username">اسم المستخدم</label>
@@ -556,18 +599,47 @@
         <label for="login-password">كلمة المرور</label>
         <input id="login-password" type="password" required autocomplete="new-password">
       </div>
-
-      <details style="margin-bottom:14px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-2);">
-        <summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);font-weight:600;">إعداد رابط Supabase السحابي (Project URL)</summary>
-        <div class="field" style="margin-top:10px;margin-bottom:6px;">
-          <label for="login-sb-url">رابط المشروع (https://xxxx.supabase.co)</label>
-          <input id="login-sb-url" type="url" placeholder="https://your-project-id.supabase.co" dir="ltr">
-        </div>
-        <button type="button" id="save-sb-url-login" class="btn btn-sm">حفظ الرابط ومزامنة السحابة</button>
-      </details>
-
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">تسجيل الدخول</button>
     </form>
+
+    <!-- Self-Registration Form -->
+    <form id="signup-form" class="hidden" autocomplete="off">
+      <div class="field">
+        <label for="su-name">الاسم الكامل</label>
+        <input id="su-name" type="text" required placeholder="الاسم الثلاثي أو اسم الجهة">
+      </div>
+      <div class="field">
+        <label for="su-username">اسم المستخدم</label>
+        <input id="su-username" type="text" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="su-password">كلمة المرور</label>
+        <input id="su-password" type="password" required autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="su-role">نوع الحساب</label>
+        <select id="su-role">
+          <option value="visitot">زائر (visitot)</option>
+          <option value="Customer">عميل (Customer)</option>
+          <option value="Sadn. Min. Geo">جيولوجي تعدين سادن (Sadn. Min. Geo)</option>
+          <option value="Sadn. Min.Eng">مهندس تعدين سادن (Sadn. Min.Eng)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="su-client-tag">اسم الشركة / جهة العميل (إن كان عميلاً)</label>
+        <input id="su-client-tag" type="text" placeholder="مثال: شركة واديكو">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إنشاء الحساب الآن</button>
+    </form>
+
+    <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-2);">
+      <summary style="cursor:pointer;font-size:0.85rem;color:var(--muted);font-weight:600;">إعداد رابط Supabase السحابي (Project URL)</summary>
+      <div class="field" style="margin-top:10px;margin-bottom:6px;">
+        <label for="login-sb-url">رابط المشروع (https://xxxx.supabase.co)</label>
+        <input id="login-sb-url" type="url" placeholder="https://your-project-id.supabase.co" dir="ltr">
+      </div>
+      <button type="button" id="save-sb-url-login" class="btn btn-sm">حفظ الرابط ومزامنة السحابة</button>
+    </details>
   </div>
 </section>
 
@@ -626,11 +698,12 @@
 <script>
 (() => {
   const TODAY_STR = "2026-12-11";
-  const STORAGE_KEY = "sadn_engineering_v6_4_db";
-  const SESSION_KEY = "sadn_engineering_v6_4_session";
+  const STORAGE_KEY = "sadn_engineering_v6_5_db";
+  const SESSION_KEY = "sadn_engineering_v6_5_session";
   const SB_URL_KEY = "sadn_supabase_project_url";
   const SB_ANON_KEY = "sb_publishable_mx_BGpz9ygCLk2sp2s9VOg_uUiyZK2G";
 
+  // Lower rank number = higher authority
   const ROLES = [
     { code: "Web.Eng", rank: 0, labelAr: "صاحب الموقع", labelEn: "Site Owner" },
     { code: "Ownr", rank: 1, labelAr: "مالك / إدارة عليا", labelEn: "Owner / Executive" },
@@ -687,8 +760,9 @@
 
   let db = loadDB();
   let currentUserId = null;
-  let activeNav = "dashboard";
-  let activeSubtab = "";
+  // Default landing screen is the display/reporting screen ("display")
+  let activeNav = "display";
+  let activeSubtab = "view";
   let isPrinting = false;
   let sbClient = null;
   let cloudConnected = false;
@@ -769,7 +843,7 @@
         p.textContent = "جاهز للمزامنة";
         p.classList.add("offline");
       } else {
-        p.textContent = "وضع محلي (أضف Project URL)";
+        p.textContent = "وضع محلي";
         p.classList.add("offline");
       }
     });
@@ -834,10 +908,10 @@
       applyAppearance();
       if (!silent) showToast("تمت مزامنة البيانات من Supabase بنجاح");
       return true;
-    } catch (err) {
+    } catch {
       cloudConnected = false;
       updateSyncIndicators();
-      if (!silent) showToast("تعذر الاتصال بـ Supabase — تأكد من Project URL والجداول");
+      if (!silent) showToast("تعذر الاتصال بـ Supabase");
       return false;
     }
   }
@@ -1142,7 +1216,17 @@
     return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }
 
-  // Authentication
+  // Auth & Sign-Up Handlers
+  function setAuthMode(mode) {
+    const isSignup = mode === "signup";
+    document.getElementById("tab-auth-login").classList.toggle("active", !isSignup);
+    document.getElementById("tab-auth-signup").classList.toggle("active", isSignup);
+    document.getElementById("login-form").classList.toggle("hidden", isSignup);
+    document.getElementById("signup-form").classList.toggle("hidden", !isSignup);
+    document.getElementById("login-error").classList.add("hidden");
+    document.getElementById("auth-success").classList.add("hidden");
+  }
+
   async function handleLoginSubmit(e) {
     e.preventDefault();
     const uInput = document.getElementById("login-username").value.trim();
@@ -1167,6 +1251,53 @@
     enterApp();
   }
 
+  async function handleSignupSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById("su-name").value.trim();
+    const username = document.getElementById("su-username").value.trim();
+    const password = document.getElementById("su-password").value;
+    const requestedRole = document.getElementById("su-role").value;
+    const clientTag = document.getElementById("su-client-tag").value.trim();
+
+    const errEl = document.getElementById("login-error");
+    const okEl = document.getElementById("auth-success");
+    errEl.classList.add("hidden");
+    okEl.classList.add("hidden");
+
+    // Self-registration cannot grant Web.Eng or Ownr
+    const allowedSelfRoles = ["Sadn. Min.Eng", "Sadn. Min. Geo", "Customer", "visitot"];
+    const safeRole = allowedSelfRoles.includes(requestedRole) ? requestedRole : "visitot";
+
+    if (sbClient) {
+      await pullFromSupabase(true);
+    }
+
+    if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+      errEl.textContent = "اسم المستخدم مسجل مسبقاً، اختر اسماً آخر";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    const created = {
+      id: `u-${Date.now()}`,
+      name,
+      username,
+      password,
+      role: safeRole,
+      branchId: "eg-mining-aswan",
+      clientTag: safeRole === "Customer" ? (clientTag || name) : clientTag,
+      avatar: ""
+    };
+
+    db.users.push(created);
+    await syncUserToCloud(created);
+
+    document.getElementById("signup-form").reset();
+    setAuthMode("login");
+    okEl.textContent = "تم إنشاء الحساب بنجاح، يمكنك الآن تسجيل الدخول باسم المستخدم وكلمة المرور.";
+    okEl.classList.remove("hidden");
+  }
+
   function logout() {
     currentUserId = null;
     sessionStorage.removeItem(SESSION_KEY);
@@ -1174,7 +1305,7 @@
     document.getElementById("login-screen").classList.remove("hidden");
     document.getElementById("login-username").value = "";
     document.getElementById("login-password").value = "";
-    document.getElementById("login-error").classList.add("hidden");
+    setAuthMode("login");
     initSupabaseClient();
   }
 
@@ -1186,26 +1317,39 @@
     document.getElementById("login-screen").classList.add("hidden");
     document.getElementById("app-shell").classList.remove("hidden");
 
-    activeNav = "dashboard";
-    activeSubtab = "";
+    // Default screen is display/reporting
+    activeNav = "display";
+    activeSubtab = "view";
     applyAppearance();
     renderShellChrome();
     renderActiveView();
   }
 
   function getNavItemsForRole(roleCode) {
+    const user = getCurrentUser();
+    const isAdminOrStaff = roleCode !== "Customer" && roleCode !== "visitot";
+    const myRank = getRoleObj(roleCode).rank;
+    const hasLowerUsers = user && db.users.some(u => u.id !== user.id && getRoleObj(u.role).rank > myRank);
+
     const items = [
+      { id: "display", label: "شاشة العرض", icon: "📺" },
       { id: "dashboard", label: "لوحة القيادة", icon: "📊" },
       { id: "branches", label: "الفروع والأقسام", icon: "🏢" },
-      { id: "production", label: "الإنتاج", icon: "⛏️" },
       { id: "reports", label: "التقارير الفنية", icon: "📁" }
     ];
-    if (roleCode !== "Customer" && roleCode !== "visitot") {
-      items.push({ id: "users", label: "المستخدمون والصلاحيات", icon: "👥" });
+
+    if (isAdminOrStaff) {
+      items.splice(1, 0, { id: "input", label: "إدخال الإنتاج", icon: "⛏️" });
     }
+
+    if (isAdminOrStaff && hasLowerUsers) {
+      items.push({ id: "users", label: "الفرق التابعة", icon: "👥" });
+    }
+
     if (roleCode === "Web.Eng") {
       items.push({ id: "appearance", label: "مظهر وهوية الموقع", icon: "🎨" });
     }
+
     return items;
   }
 
@@ -1240,7 +1384,7 @@
     navEl.querySelectorAll(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => {
         activeNav = btn.dataset.nav;
-        activeSubtab = "";
+        activeSubtab = activeNav === "display" ? "view" : "";
         document.getElementById("sidebar").classList.add("mobile-hidden");
         renderShellChrome();
         renderActiveView();
@@ -1252,27 +1396,17 @@
   }
 
   function renderSubtabs() {
-    const user = getCurrentUser();
     const bar = document.getElementById("subtabs-bar");
     let tabs = [];
-
-    if (activeNav === "production") {
-      if (user.role === "Customer") {
-        tabs = [{ id: "view", label: "عرض الإنتاج" }];
-        activeSubtab = "view";
-      } else {
-        tabs = [
-          { id: "view", label: "عرض الإنتاج" },
-          { id: "input", label: "إدخال الإنتاج" }
-        ];
-        if (!activeSubtab) activeSubtab = "view";
-      }
+    if (activeNav === "display") {
+      tabs = [
+        { id: "view", label: "شاشة العرض" },
+        { id: "wells", label: "ملخص الآبار" }
+      ];
+      if (!activeSubtab) activeSubtab = "view";
     } else if (activeNav === "profile") {
       tabs = [{ id: "me", label: "الصفحة الشخصية" }];
       activeSubtab = "me";
-    } else if (activeNav === "appearance") {
-      tabs = [{ id: "theme", label: "مظهر وهوية الموقع وربط Supabase" }];
-      activeSubtab = "theme";
     }
 
     bar.innerHTML = tabs.map(t => `
@@ -1282,6 +1416,7 @@
     bar.querySelectorAll(".subtab").forEach(btn => {
       btn.addEventListener("click", () => {
         activeSubtab = btn.dataset.sub;
+        reportFilter.viewType = activeSubtab === "wells" ? "wells" : "daily";
         renderSubtabs();
         renderActiveView();
       });
@@ -1290,18 +1425,17 @@
 
   function renderActiveView() {
     const container = document.getElementById("view-container");
-    if (activeNav === "dashboard") {
+    if (activeNav === "display") {
+      reportFilter.viewType = activeSubtab === "wells" ? "wells" : "daily";
+      container.innerHTML = renderProductionDisplayView();
+      bindProductionDisplayEvents();
+    } else if (activeNav === "input") {
+      container.innerHTML = renderProductionInputView();
+      bindProductionInputEvents();
+    } else if (activeNav === "dashboard") {
       container.innerHTML = renderDashboardView();
     } else if (activeNav === "branches") {
       container.innerHTML = renderBranchesView();
-    } else if (activeNav === "production") {
-      if (activeSubtab === "input") {
-        container.innerHTML = renderProductionInputView();
-        bindProductionInputEvents();
-      } else {
-        container.innerHTML = renderProductionDisplayView();
-        bindProductionDisplayEvents();
-      }
     } else if (activeNav === "reports") {
       container.innerHTML = renderTechnicalReportsView();
       bindTechnicalReportsEvents();
@@ -1343,11 +1477,9 @@
       </div>
 
       <div class="card">
-        <h3 class="card-title">بوابة سادن للهندسة — حالة الاتصال السحابي</h3>
+        <h3 class="card-title">بوابة سادن للهندسة</h3>
         <p style="color:var(--muted);margin:0;">
-          ${cloudConnected
-            ? "البوابة متصلة حالياً بقاعدة بيانات Supabase المركزية وتتم مزامنة الحسابات والإنتاج والتقارير تلقائياً."
-            : "لربط قاعدة البيانات المركزية عبر الأجهزة، أدخل رابط مشروع Supabase (Project URL) في شاشة الدخول أو من لوحة صاحب الموقع."}
+          كل مستخدم يرى بياناته وصلاحياته المخصصة له فقط دون كشف أي حسابات أعلى رتبة.
         </p>
       </div>
     `;
@@ -1371,8 +1503,8 @@
 
   function renderProductionInputView() {
     const user = getCurrentUser();
-    if (!user || user.role === "Customer") {
-      return `<div class="card">وضع العرض فقط متاح لحساب العميل.</div>`;
+    if (!user || user.role === "Customer" || user.role === "visitot") {
+      return `<div class="card">وضع العرض فقط متاح لحسابك.</div>`;
     }
 
     return `
@@ -1452,8 +1584,9 @@
       db.production.push(row);
       await syncProductionToCloud(row);
       showToast("تم حفظ سجل الإنتاج بنجاح");
+      activeNav = "display";
       activeSubtab = "view";
-      renderSubtabs();
+      renderShellChrome();
       renderActiveView();
     });
   }
@@ -1468,7 +1601,7 @@
 
     return `
       <div class="card">
-        <h3 class="card-title">فلترة وإخراج تقارير الإنتاج — سادن للهندسة</h3>
+        <h3 class="card-title">شاشة العرض والتقارير — سادن للهندسة</h3>
         <div class="filter-bar">
           <div class="field" style="margin:0;">
             <label>نوع المدة</label>
@@ -1677,6 +1810,10 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener("change", () => {
         reportFilter[key] = el.value;
+        if (key === "viewType") {
+          activeSubtab = el.value === "wells" ? "wells" : "view";
+          renderSubtabs();
+        }
         renderActiveView();
       });
     };
@@ -1904,6 +2041,7 @@
     });
   }
 
+  // Strictly shows only lower-ranked users (higher ranks like Web.Eng / Ownr are completely hidden)
   function renderUsersView() {
     const me = getCurrentUser();
     if (!me || me.role === "Customer" || me.role === "visitot") {
@@ -1914,10 +2052,14 @@
     const allowedTargetRoles = ROLES.filter(r => r.rank > myRank);
     const manageableUsers = db.users.filter(u => u.id !== me.id && getRoleObj(u.role).rank > myRank);
 
+    if (!manageableUsers.length && !allowedTargetRoles.length) {
+      return `<div class="card">لا توجد مستويات أدنى متاحة لإدارتها من حسابك.</div>`;
+    }
+
     return `
       ${allowedTargetRoles.length ? `
       <div class="card">
-        <h3 class="card-title">إضافة مستخدم جديد (في مستوى أدنى من صلاحيتك فقط)</h3>
+        <h3 class="card-title">إضافة مستخدم تابع (أدنى من رتبتك فقط)</h3>
         <form id="create-user-form" class="filter-bar">
           <div class="field" style="margin:0;">
             <label>الاسم الكامل</label>
@@ -1938,17 +2080,17 @@
             </select>
           </div>
           <div class="field" style="margin:0;">
-            <label>جهة / اسم العميل (للعملاء)</label>
+            <label>جهة العميل</label>
             <input id="nu-client-tag" type="text" placeholder="اختياري">
           </div>
           <div class="field" style="margin:0;">
-            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إضافة المستخدم</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">إضافة</button>
           </div>
         </form>
       </div>` : ""}
 
       <div class="card">
-        <h3 class="card-title">المستخدمون التابعون لصلاحيتك (المستويات الأدنى فقط)</h3>
+        <h3 class="card-title">الحسابات الأدنى رتبة</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1979,7 +2121,7 @@
                     </td>
                   </tr>
                 `;
-              }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا يوجد مستخدمون أدنى رتبة مضافون حالياً.</td></tr>`}
+              }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد حسابات أدنى رتبة حالياً.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1998,7 +2140,7 @@
         const username = document.getElementById("nu-username").value.trim();
         const roleCode = document.getElementById("nu-role").value;
         if (getRoleObj(roleCode).rank <= myRank) {
-          showToast("لا يمكن إنشاء مستخدم بنفس رتبتك أو أعلى منها");
+          showToast("غير مسموح بإضافة رتبة مساوية أو أعلى من رتبتك");
           return;
         }
         if (db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
@@ -2017,7 +2159,7 @@
         };
         db.users.push(newUser);
         await syncUserToCloud(newUser);
-        showToast("تمت إضافة المستخدم ومزامنته بنجاح");
+        showToast("تمت إضافة الحساب بنجاح");
         renderActiveView();
       });
     }
@@ -2034,7 +2176,7 @@
         const tagVal = document.querySelector(`.edit-u-tag[data-id="${id}"]`).value.trim();
 
         if (!nameVal || !userVal || !passVal) {
-          showToast("يرجى استكمال الاسم واسم المستخدم وكلمة المرور");
+          showToast("يرجى استكمال الحقول");
           return;
         }
         if (db.users.some(u => u.id !== id && u.username.toLowerCase() === userVal.toLowerCase())) {
@@ -2047,7 +2189,7 @@
         target.password = passVal;
         target.clientTag = tagVal;
         await syncUserToCloud(target);
-        showToast("تم تحديث بيانات المستخدم");
+        showToast("تم حفظ التعديلات");
       });
     });
 
@@ -2058,7 +2200,7 @@
         if (!target || target.role === "Web.Eng" || getRoleObj(target.role).rank <= myRank) return;
         db.users = db.users.filter(u => u.id !== id);
         await deleteUserFromCloud(id);
-        showToast("تم حذف المستخدم");
+        showToast("تم حذف الحساب");
         renderActiveView();
       });
     });
@@ -2284,7 +2426,10 @@
   }
 
   // Global Listeners
+  document.getElementById("tab-auth-login").addEventListener("click", () => setAuthMode("login"));
+  document.getElementById("tab-auth-signup").addEventListener("click", () => setAuthMode("signup"));
   document.getElementById("login-form").addEventListener("submit", handleLoginSubmit);
+  document.getElementById("signup-form").addEventListener("submit", handleSignupSubmit);
   document.getElementById("logout-btn").addEventListener("click", logout);
 
   document.getElementById("save-sb-url-login").addEventListener("click", async () => {
