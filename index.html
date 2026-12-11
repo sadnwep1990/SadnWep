@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سادن للهندسة | Sadn Engineering V6.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'Tajawal', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :root {
+            --font-active: 'Cairo', 'Tajawal', sans-serif;
+            --color-primary: #f59e0b;
+            --color-secondary: #0ea5e9;
+            --radius-card: 14px;
+            --radius-btn: 12px;
+        }
+        body {
+            font-family: var(--font-active);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .portal-card {
+            border-radius: var(--radius-card);
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+        .dark .portal-card {
+            background-color: #1e293b;
+            border-color: #334155;
+            box-shadow: 0 2px 6px rgba(2, 6, 23, 0.35);
+        }
+        .portal-btn {
+            border-radius: var(--radius-btn);
+            transition: all 0.15s ease;
+        }
+        .sidebar-drawer {
+            transition: transform 0.22s ease, width 0.22s ease;
+        }
+        @media (max-width: 1023px) {
+            .sidebar-drawer.closed-mobile {
+                transform: translateX(100%);
+            }
+            html[dir="ltr"] .sidebar-drawer.closed-mobile {
+                transform: translateX(-100%);
+            }
+        }
+        @media print {
+            body > *:not(#printMount) {
+                display: none !important;
+            }
+            #printMount {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/30">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="no-print fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Main Application Shell -->
+    <div class="min-h-screen flex">
+        <!-- Sidebar ("القائمة الجانبية") -->
+        <aside id="mainSidebar" class="no-print sidebar-drawer closed-mobile lg:translate-x-0 fixed lg:sticky top-0 right-0 ltr:right-auto ltr:left-0 z-40 h-screen w-72 shrink-0 text-white flex flex-col border-l ltr:border-l-0 ltr:border-r border-slate-800/80">
+            <!-- Active User & Role Card -->
+            <div class="p-4 border-b border-slate-800/80 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-400">الصلاحية النشطة</span>
+                    <span id="roleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-400 border border-amber-500/30">Web.Eng</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="sidebarUserAvatar" class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center overflow-hidden font-black text-amber-400 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div id="sidebarUserName" class="font-bold text-sm truncate">جيو / زياد غانم</div>
+                        <div id="sidebarUserRoleLabel" class="text-xs text-slate-400 truncate">صاحب الموقع</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Navigation Menu -->
+            <nav id="sidebarNav" class="flex-1 px-3 py-3 space-y-1 overflow-y-auto"></nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                <span id="sidebarOrgFooter" class="truncate">سادن للهندسة — Sadn Engineering</span>
+                <span class="font-mono opacity-80 shrink-0">V6.1</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Column -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+            <!-- Top Header Bar & Sub-Navigation -->
+            <header class="no-print sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-4 py-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button id="mobileMenuBtn" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="القائمة">☰</button>
+                        <button id="collapseSidebarBtn" onclick="toggleDesktopSidebar()" class="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold" title="طي/فتح القائمة">⇄</button>
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div id="topBrandLogoBox" class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center overflow-hidden shrink-0 font-black text-amber-500 text-sm">S</div>
+                            <div class="min-w-0">
+                                <h1 id="topBrandTitle" class="font-black text-sm sm:text-base truncate">سادن للهندسة</h1>
+                                <p id="topBrandSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">Sadn Engineering — التعدين والاستكشاف الجيولوجي</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <!-- Top Header User Profile Button -->
+                        <button onclick="navigateTo('profile')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">
+                            <span id="headerUserAvatar" class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center overflow-hidden font-black text-[11px]"></span>
+                            <span id="headerUserName" class="max-w-[120px] truncate">جيو / زياد غانم</span>
+                        </button>
+
+                        <!-- Language Selector -->
+                        <select id="langSelect" onchange="changeLanguage(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                            <option value="ar">العربية (AR)</option>
+                            <option value="en">English (EN)</option>
+                            <option value="es">Español (ES)</option>
+                            <option value="de">Deutsch (DE)</option>
+                        </select>
+
+                        <!-- Dark / Light Theme Toggle -->
+                        <button onclick="toggleDarkMode()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold" id="darkModeBtn">🌙</button>
+
+                        <!-- JSON Export / Import -->
+                        <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">JSON ↑</button>
+                        <label class="cursor-pointer px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">
+                            JSON ↓
+                            <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+                        </label>
+
+                        <!-- Account Switcher Modal Trigger -->
+                        <button onclick="openLoginModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black">تبديل الحساب</button>
+                    </div>
+                </div>
+
+                <!-- Top Sub-Navigation Bar (Contextual Sub-Tabs) -->
+                <div id="topSubNav" class="flex items-center gap-2 overflow-x-auto pt-1 border-t border-slate-100 dark:border-slate-800/70 min-h-[38px]"></div>
+            </header>
+
+            <!-- Main Content Workspace -->
+            <main id="appMain" class="no-print flex-1 p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <!-- Dedicated Print Container (Shown ONLY during @media print) -->
+    <div id="printMount" class="hidden"></div>
+
+    <!-- Login / Account Switch Modal -->
+    <div id="loginModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-black">تسجيل الدخول — سادن للهندسة</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">أدخل اسم المستخدم وكلمة المرور للوصول حسب صلاحيتك</p>
+                </div>
+                <button onclick="closeLoginModal()" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold">✕</button>
+            </div>
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم المستخدم</label>
+                    <input type="text" id="loginUsernameInput" required autocomplete="username" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Username" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+                    <input type="password" id="loginPasswordInput" required autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="••••••••" />
+                </div>
+                <p id="loginErrorMsg" class="text-xs font-bold text-rose-500 hidden"></p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black">دخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS, ROLE HIERARCHY, APPEARANCE DEFAULTS & CLEAN STATE (V6.1)
+        // =========================================================================
+        const STORAGE_KEY = 'sadn_engineering_portal_v6_1_db';
+        const TODAY_ISO = '2026-12-11'; // Current date: Friday, Dec 11, 2026
+
+        const ROLES = {
+            WEB_ENG: {
+                key: 'Web.Eng',
+                rank: 100,
+                labelAr: 'صاحب الموقع',
+                labelEn: 'Site Owner',
+                canEditAppearance: true,
+                canEnterProd: true,
+                canEditProd: true,
+                canDeleteProd: true,
+                canManageReports: true,
+                readOnlyProd: false
+            },
+            OWNER: {
+                key: 'Ownr',
+                rank: 80,
+                labelAr: 'المالك / الإدارة العليا',
+                labelEn: 'Executive Owner',
+                canEditAppearance: false,
+                canEnterProd: true,
+                canEditProd: true,
+                canDeleteProd: true,
+                canManageReports: true,
+                readOnlyProd: false
+            },
+            MIN_ENG: {
+                key: 'Sadn. Min.Eng',
+                rank: 60,
+                labelAr: 'مهندس تعدين سادن',
+                labelEn: 'Sadn Mining Engineer',
+                canEditAppearance: false,
+                canEnterProd: true,
+                canEditProd: true,
+                canDeleteProd: false,
+                canManageReports: true,
+                readOnlyProd: false
+            },
+            MIN_GEO: {
+                key: 'Sadn. Min. Geo',
+                rank: 50,
+                labelAr: 'جيولوجي تعدين سادن',
+                labelEn: 'Sadn Mining Geologist',
+                canEditAppearance: false,
+                canEnterProd: true,
+                canEditProd: true,
+                canDeleteProd: false,
+                canManageReports: true,
+                readOnlyProd: false
+            },
+            CUSTOMER: {
+                key: 'Customer',
+                rank: 20,
+                labelAr: 'عميل (عرض فقط)',
+                labelEn: 'Client (Read-Only)',
+                canEditAppearance: false,
+                canEnterProd: false,
+                canEditProd: false,
+                canDeleteProd: false,
+                canManageReports: false,
+                readOnlyProd: true
+            },
+            VISITOR: {
+                key: 'visitot',
+                rank: 10,
+                labelAr: 'زائر',
+                labelEn: 'Visitor',
+                canEditAppearance: false,
+                canEnterProd: false,
+                canEditProd: false,
+                canDeleteProd: false,
+                canManageReports: false,
+                readOnlyProd: true
+            }
+        };
+
+        const DEFAULT_APPEARANCE = {
+            primaryColor: '#f59e0b',
+            secondaryColor: '#0ea5e9',
+            darkSurface: '#0f172a',
+            darkCard: '#1e293b',
+            lightSurface: '#f8fafc',
+            lightCard: '#ffffff',
+            sidebarColor: '#020617',
+            headerColor: '#ffffff',
+            fontFamilyAr: "'Cairo', 'Tajawal', sans-serif",
+            fontFamilyEn: "'Inter', 'Segoe UI', sans-serif",
+            fontScale: 100,
+            radiusPx: 14,
+            density: 'comfortable',
+            brandTitleAr: 'سادن للهندسة',
+            brandTitleEn: 'Sadn Engineering',
+            brandSubtitleAr: 'Sadn Engineering — التعدين والاستكشاف الجيولوجي',
+            brandSubtitleEn: 'Sadn Engineering — Mining & Geological Exploration',
+            logoDataUrl: ''
+        };
+
+        const APPEARANCE_PRESETS = [
+            { id: 'sadn_gold', name: 'سادن الذهبي (افتراضي)', primary: '#f59e0b', secondary: '#0ea5e9', sidebar: '#020617', darkCard: '#1e293b' },
+            { id: 'emerald_mine', name: 'زمرد التعدين', primary: '#10b981', secondary: '#06b6d4', sidebar: '#042f2e', darkCard: '#134e4a' },
+            { id: 'royal_cobalt', name: 'أزرق جيولوجي', primary: '#3b82f6', secondary: '#f97316', sidebar: '#090d16', darkCard: '#172554' },
+            { id: 'copper_ore', name: 'نحاس الخامات', primary: '#ea580c', secondary: '#eab308', sidebar: '#1c1917', darkCard: '#292524' }
+        ];
+
+        const BRANCHES_AND_DEPARTMENTS = [
+            { id: 'eg_hq', country: 'مصر', nameAr: 'الفرع الرئيسي — القاهرة', nameEn: 'Cairo HQ', deptAr: 'إدارة المشاريع والتعدين', deptEn: 'Mining & Projects' },
+            { id: 'eg_ed', country: 'مصر', nameAr: 'قطاع الصحراء الشرقية ووادي العلاقي', nameEn: 'Eastern Desert & Wadi Allaqi', deptAr: 'الحفر الاستكشافي والجيولوجيا', deptEn: 'Exploration Drilling & Geology' },
+            { id: 'eg_wd', country: 'مصر', nameAr: 'قطاع الصحراء الغربية ووادي النطرون', nameEn: 'Western Desert & Wadi El-Natrun', deptAr: 'المسح والحفر الإنتاجي', deptEn: 'Survey & Production Drilling' },
+            { id: 'eg_lab', country: 'مصر', nameAr: 'المعامل الجيولوجية والجيوتقنية', nameEn: 'Geological & Geotechnical Labs', deptAr: 'اختبارات التربة والصخور والعينات', deptEn: 'Soil, Rock & Core Testing Labs' },
+            { id: 'sa_ry', country: 'السعودية', nameAr: 'فرع الرياض — الدرع العربي', nameEn: 'Riyadh — Arabian Shield', deptAr: 'الاستكشاف المعدني والهندسة', deptEn: 'Mineral Exploration & Engineering' },
+            { id: 'sa_geo', country: 'السعودية', nameAr: 'وحدة المسح الجيوفيزيائي والحفر', nameEn: 'Geophysics & Drilling Unit', deptAr: 'المسح الجيوفيزيائي والآبار الاستكشافية', deptEn: 'Geophysical Survey & Drilling' }
+        ];
+
+        const I18N = {
+            ar: {
+                dashboard: 'لوحة القيادة',
+                branches: 'الفروع والأقسام',
+                reports: 'التقارير الفنية',
+                production: 'الإنتاج',
+                users: 'المستخدمون والصلاحيات',
+                appearance: 'مظهر وهوية الموقع',
+                profile: 'ملفي الشخصي',
+                prodEntry: 'إدخال الإنتاج',
+                prodView: 'عرض الإنتاج',
+                monthlyReports: 'التقارير الشهرية',
+                weeklyReports: 'التقارير الأسبوعية',
+                customPeriod: 'تقرير فترة مخصصة',
+                dailyDrilling: 'حفر يومي',
+                wellsSummary: 'ملخص آبار',
+                printReport: 'طباعة التقرير',
+                exportPdf: 'تصدير PDF',
+                exportExcel: 'تصدير Excel',
+                periodDays: 'أيام المدة',
+                productionDays: 'أيام الإنتاج',
+                periodAvg: 'متوسط المدة',
+                prodRate: 'معدل الإنتاج',
+                actualMeters: 'الإنتاج الفعلي',
+                billableMeters: 'القابل للمطالبة (مكتمل)',
+                wipMeters: 'قيد الحفر (WIP)',
+                save: 'حفظ',
+                resetDefault: 'استعادة الافتراضي'
+            },
+            en: {
+                dashboard: 'Dashboard',
+                branches: 'Branches & Depts',
+                reports: 'Technical Reports',
+                production: 'Production',
+                users: 'Users & RBAC',
+                appearance: 'Site Appearance',
+                profile: 'My Profile',
+                prodEntry: 'Production Entry',
+                prodView: 'Production View',
+                monthlyReports: 'Monthly Reports',
+                weeklyReports: 'Weekly Reports',
+                customPeriod: 'Custom Period Report',
+                dailyDrilling: 'Daily Drilling',
+                wellsSummary: 'Wells Summary',
+                printReport: 'Print Report',
+                exportPdf: 'Export PDF',
+                exportExcel: 'Export Excel',
+                periodDays: 'Period Days',
+                productionDays: 'Production Days',
+                periodAvg: 'Period Average',
+                prodRate: 'Production Rate',
+                actualMeters: 'Actual Production',
+                billableMeters: 'Billable (Completed)',
+                wipMeters: 'Work In Progress (WIP)',
+                save: 'Save',
+                resetDefault: 'Reset Default'
+            },
+            es: {
+                dashboard: 'Panel',
+                branches: 'Sucursales',
+                reports: 'Informes Técnicos',
+                production: 'Producción',
+                users: 'Usuarios y Roles',
+                appearance: 'Apariencia del Sitio',
+                profile: 'Mi Perfil',
+                prodEntry: 'Entrada de Producción',
+                prodView: 'Ver Producción',
+                monthlyReports: 'Informes Mensuales',
+                weeklyReports: 'Informes Semanales',
+                customPeriod: 'Período Personalizado',
+                dailyDrilling: 'Perforación Diaria',
+                wellsSummary: 'Resumen de Pozos',
+                printReport: 'Imprimir Informe',
+                exportPdf: 'Exportar PDF',
+                exportExcel: 'Exportar Excel',
+                periodDays: 'Días del Período',
+                productionDays: 'Días de Producción',
+                periodAvg: 'Promedio Período',
+                prodRate: 'Tasa de Producción',
+                actualMeters: 'Producción Real',
+                billableMeters: 'Facturable (Completado)',
+                wipMeters: 'En Curso (WIP)',
+                save: 'Guardar',
+                resetDefault: 'Restablecer'
+            },
+            de: {
+                dashboard: 'Dashboard',
+                branches: 'Standorte',
+                reports: 'Fachberichte',
+                production: 'Produktion',
+                users: 'Benutzer & Rollen',
+                appearance: 'Seitenlayout & Design',
+                profile: 'Mein Profil',
+                prodEntry: 'Produktionserfassung',
+                prodView: 'Produktionsansicht',
+                monthlyReports: 'Monatsberichte',
+                weeklyReports: 'Wochenberichte',
+                customPeriod: 'Benutzerdefinierter Zeitraum',
+                dailyDrilling: 'Tagesbohrung',
+                wellsSummary: 'Bohrlochübersicht',
+                printReport: 'Bericht Drucken',
+                exportPdf: 'PDF Exportieren',
+                exportExcel: 'Excel Exportieren',
+                periodDays: 'Zeitraumtage',
+                productionDays: 'Produktionstage',
+                periodAvg: 'Zeitraumdurchschnitt',
+                prodRate: 'Produktionsrate',
+                actualMeters: 'Ist-Produktion',
+                billableMeters: 'Abrechenbar (Fertig)',
+                wipMeters: 'In Arbeit (WIP)',
+                save: 'Speichern',
+                resetDefault: 'Standard'
+            }
+        };
+
+        function createCleanInitialState() {
+            return {
+                lang: 'ar',
+                darkMode: true,
+                sidebarCollapsed: false,
+                activeTab: 'dashboard',
+                prodSubTab: 'view',
+                currentUserId: 'u_web_eng_root',
+                appearance: { ...DEFAULT_APPEARANCE },
+                users: [
+                    {
+                        id: 'u_web_eng_root',
+                        fullName: 'جيو / زياد غانم',
+                        username: 'Zayd_Gh',
+                        password: '123',
+                        role: 'Web.Eng',
+                        branchId: 'eg_hq',
+                        customerName: '',
+                        avatarUrl: ''
+                    }
+                ],
+                productionLogs: [],
+                technicalReports: [],
+                reportMode: 'monthly',
+                reportViewType: 'daily',
+                selectedMonth: '2026-12',
+                selectedWeekKey: '',
+                customFrom: '2026-12-01',
+                customTo: TODAY_ISO,
+                filterCustomer: '',
+                filterWell: '',
+                filterStatus: 'ALL',
+                editingLogId: null
+            };
+        }
+
+        let state = loadState();
+        let isPrintingLock = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return createCleanInitialState();
+                const parsed = JSON.parse(raw);
+                const base = createCleanInitialState();
+                const mergedUsers = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users;
+                const rootIdx = mergedUsers.findIndex(u => u.id === 'u_web_eng_root' || u.role === 'Web.Eng');
+                if (rootIdx === -1) {
+                    mergedUsers.unshift(base.users[0]);
+                } else {
+                    mergedUsers[rootIdx] = {
+                        ...mergedUsers[rootIdx],
+                        id: 'u_web_eng_root',
+                        fullName: 'جيو / زياد غانم',
+                        username: 'Zayd_Gh',
+                        password: '123',
+                        role: 'Web.Eng'
+                    };
+                }
+                return {
+                    ...base,
+                    ...parsed,
+                    appearance: { ...DEFAULT_APPEARANCE, ...(parsed.appearance || {}) },
+                    users: mergedUsers,
+                    productionLogs: Array.isArray(parsed.productionLogs) ? parsed.productionLogs : [],
+                    technicalReports: Array.isArray(parsed.technicalReports) ? parsed.technicalReports : []
+                };
+            } catch (e) {
+                return createCleanInitialState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('تعذر حفظ البيانات في التخزين المحلي', 'error');
+            }
+        }
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ar[key] || key;
+        }
+
+        function getCurrentUser() {
+            return state.users.find(u => u.id === state.currentUserId) || state.users[0];
+        }
+
+        function getRoleMeta(roleKey) {
+            return Object.values(ROLES).find(r => r.key === roleKey) || ROLES.VISITOR;
+        }
+
+        function isRootOwner(user) {
+            return user && (user.id === 'u_web_eng_root' || user.role === 'Web.Eng');
+        }
+
+        // =========================================================================
+        // 2. APPEARANCE STUDIO ENGINE (LIVE CSS VARIABLES & BRANDING)
+        // =========================================================================
+        function applyAppearance() {
+            const app = state.appearance || DEFAULT_APPEARANCE;
+            const root = document.documentElement;
+            const isDark = !!state.darkMode;
+
+            root.classList.toggle('dark', isDark);
+            root.lang = state.lang;
+            root.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+            const scale = Math.min(125, Math.max(85, Number(app.fontScale) || 100));
+            root.style.fontSize = `${(scale / 100) * 16}px`;
+
+            const activeFont = state.lang === 'ar' ? app.fontFamilyAr : app.fontFamilyEn;
+            root.style.setProperty('--font-active', activeFont);
+            root.style.setProperty('--color-primary', app.primaryColor || '#f59e0b');
+            root.style.setProperty('--color-secondary', app.secondaryColor || '#0ea5e9');
+            root.style.setProperty('--radius-card', `${Number(app.radiusPx ?? 14)}px`);
+            root.style.setProperty('--radius-btn', `${Math.max(6, Math.min(24, Number(app.radiusPx ?? 14) - 2))}px`);
+
+            const sidebarEl = document.getElementById('mainSidebar');
+            const headerEl = document.querySelector('header');
+            if (sidebarEl) {
+                sidebarEl.style.backgroundColor = app.sidebarColor || '#020617';
+            }
+            if (headerEl) {
+                headerEl.style.backgroundColor = isDark
+                    ? (app.darkSurface || '#0f172a') + 'f2'
+                    : (app.headerColor || '#ffffff') + 'f2';
+            }
+            document.body.style.backgroundColor = isDark ? (app.darkSurface || '#0f172a') : (app.lightSurface || '#f8fafc');
+
+            const titleText = state.lang === 'ar' ? (app.brandTitleAr || 'سادن للهندسة') : (app.brandTitleEn || 'Sadn Engineering');
+            const subText = state.lang === 'ar' ? (app.brandSubtitleAr || '') : (app.brandSubtitleEn || '');
+            const topTitle = document.getElementById('topBrandTitle');
+            const topSub = document.getElementById('topBrandSubtitle');
+            const logoBox = document.getElementById('topBrandLogoBox');
+            const footerOrg = document.getElementById('sidebarOrgFooter');
+
+            if (topTitle) topTitle.textContent = titleText;
+            if (topSub) topSub.textContent = subText;
+            if (footerOrg) footerOrg.textContent = `${app.brandTitleAr || 'سادن للهندسة'} — ${app.brandTitleEn || 'Sadn Engineering'}`;
+            document.title = `${titleText} | ${app.brandTitleEn || 'Sadn Engineering'}`;
+
+            if (logoBox) {
+                if (app.logoDataUrl) {
+                    logoBox.innerHTML = `<img src="${escapeAttr(app.logoDataUrl)}" alt="Logo" class="w-full h-full object-cover" />`;
+                } else {
+                    logoBox.innerHTML = `<span style="color:${escapeAttr(app.primaryColor || '#f59e0b')}">S</span>`;
+                }
+            }
+
+            const darkBtn = document.getElementById('darkModeBtn');
+            if (darkBtn) darkBtn.textContent = isDark ? '☀️' : '🌙';
+
+            const user = getCurrentUser();
+            const roleMeta = getRoleMeta(user.role);
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            const sidebarUserRole = document.getElementById('sidebarUserRoleLabel');
+            const roleBadge = document.getElementById('roleBadge');
+            const headerUserName = document.getElementById('headerUserName');
+
+            if (sidebarUserName) sidebarUserName.textContent = user.fullName;
+            if (sidebarUserRole) sidebarUserRole.textContent = state.lang === 'ar' ? roleMeta.labelAr : roleMeta.labelEn;
+            if (roleBadge) roleBadge.textContent = user.role;
+            if (headerUserName) headerUserName.textContent = user.fullName;
+
+            renderAvatarElement('sidebarUserAvatar', user);
+            renderAvatarElement('headerUserAvatar', user);
+        }
+
+        function renderAvatarElement(elementId, user) {
+            const el = document.getElementById(elementId);
+            if (!el || !user) return;
+            if (user.avatarUrl) {
+                el.innerHTML = `<img src="${escapeAttr(user.avatarUrl)}" alt="${escapeAttr(user.fullName)}" class="w-full h-full object-cover" />`;
+            } else {
+                const initials = (user.fullName || 'U').trim().slice(0, 2);
+                el.innerHTML = `<span>${escapeHtml(initials)}</span>`;
+            }
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            saveState();
+            applyAppearance();
+            renderAll();
+        }
+
+        function changeLanguage(lang) {
+            state.lang = lang;
+            saveState();
+            applyAppearance();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 3. DATE, FRIDAY-TO-THURSDAY WEEKS & PRODUCTIVITY KPI CALCULATIONS
+        // =========================================================================
+        function parseIsoDate(iso) {
+            const [y, m, d] = (iso || TODAY_ISO).split('-').map(Number);
+            return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+        }
+
+        function formatIsoDate(dateObj) {
+            const y = dateObj.getUTCFullYear();
+            const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getDayNameAr(iso) {
+            const names = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            return names[parseIsoDate(iso).getUTCDay()];
+        }
+
+        function daysInclusive(fromIso, toIso) {
+            const a = parseIsoDate(fromIso);
+            const b = parseIsoDate(toIso);
+            if (b < a) return 0;
+            return Math.floor((b - a) / 86400000) + 1;
+        }
+
+        // Week starts Friday (5) and ends Thursday (4). Returns Friday ISO for the week containing `iso`.
+        function getFridayOfWeek(iso) {
+            const d = parseIsoDate(iso);
+            const dow = d.getUTCDay();
+            const diffToFriday = (dow + 2) % 7;
+            const fri = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - diffToFriday));
+            return formatIsoDate(fri);
+        }
+
+        function addDaysIso(iso, deltaDays) {
+            const d = parseIsoDate(iso);
+            return formatIsoDate(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + deltaDays)));
+        }
+
+        // Generates only elapsed Fri-Thu weeks up to and including the current week of `TODAY_ISO`
+        function getElapsedFriThuWeeks(refTodayIso = TODAY_ISO) {
+            const currentWeekFri = getFridayOfWeek(refTodayIso);
+            const year = parseIsoDate(currentWeekFri).getUTCFullYear();
+            const firstJan = `${year}-01-01`;
+            let cursorFri = getFridayOfWeek(firstJan);
+            if (cursorFri > firstJan) {
+                cursorFri = addDaysIso(cursorFri, -7);
+            }
+
+            const weeks = [];
+            let idx = 1;
+            while (cursorFri <= currentWeekFri) {
+                const thu = addDaysIso(cursorFri, 6);
+                const isCurrent = cursorFri === currentWeekFri;
+                weeks.push({
+                    key: `${cursorFri}_${thu}`,
+                    weekNo: idx++,
+                    start: cursorFri,
+                    end: thu,
+                    isCurrent
+                });
+                cursorFri = addDaysIso(cursorFri, 7);
+            }
+            return weeks;
+        }
+
+        function ensureValidWeekSelection() {
+            const weeks = getElapsedFriThuWeeks(TODAY_ISO);
+            const currentWeek = weeks[weeks.length - 1];
+            if (!state.selectedWeekKey || !weeks.some(w => w.key === state.selectedWeekKey)) {
+                state.selectedWeekKey = currentWeek ? currentWeek.key : '';
+            }
+            return weeks;
+        }
+
+        function getActiveDateRange() {
+            if (state.reportMode === 'weekly') {
+                const weeks = ensureValidWeekSelection();
+                const found = weeks.find(w => w.key === state.selectedWeekKey) || weeks[weeks.length - 1];
+                const endCapped = found.end > TODAY_ISO ? TODAY_ISO : found.end;
+                return {
+                    from: found.start,
+                    to: endCapped,
+                    label: `${t('weeklyReports')} — W${found.weekNo} (${found.start} → ${endCapped})`
+                };
+            }
+            if (state.reportMode === 'custom') {
+                const from = state.customFrom || `${TODAY_ISO.slice(0, 7)}-01`;
+                const to = state.customTo || TODAY_ISO;
+                return {
+                    from: from <= to ? from : to,
+                    to: from <= to ? to : from,
+                    label: `${t('customPeriod')} (${from} → ${to})`
+                };
+            }
+            const [y, m] = (state.selectedMonth || TODAY_ISO.slice(0, 7)).split('-').map(Number);
+            const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+            const from = `${y}-${String(m).padStart(2, '0')}-01`;
+            const to = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+            return {
+                from,
+                to,
+                label: `${t('monthlyReports')} — ${state.selectedMonth}`
+            };
+        }
+
+        function getScopedProductionLogs() {
+            const user = getCurrentUser();
+            let logs = [...state.productionLogs];
+            if (user.role === 'Customer') {
+                const custFilter = (user.customerName || user.fullName || '').trim().toLowerCase();
+                logs = logs.filter(l => (l.customer || '').trim().toLowerCase() === custFilter);
+            }
+            return logs;
+        }
+
+        function getFilteredProductionLogs() {
+            const range = getActiveDateRange();
+            let logs = getScopedProductionLogs().filter(l => l.date >= range.from && l.date <= range.to);
+
+            if (state.filterCustomer && getCurrentUser().role !== 'Customer') {
+                const q = state.filterCustomer.trim().toLowerCase();
+                logs = logs.filter(l => (l.customer || '').toLowerCase().includes(q));
+            }
+            if (state.filterWell) {
+                const q = state.filterWell.trim().toLowerCase();
+                logs = logs.filter(l =>
+                    (l.wellNo || '').toLowerCase().includes(q) ||
+                    (l.area || '').toLowerCase().includes(q) ||
+                    (l.site || '').toLowerCase().includes(q)
+                );
+            }
+            if (state.filterStatus && state.filterStatus !== 'ALL') {
+                logs = logs.filter(l => l.status === state.filterStatus);
+            }
+            return logs.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function computeMetrics(logs, fromIso, toIso) {
+            const periodDays = Math.max(1, daysInclusive(fromIso, toIso));
+            const uniqueProdDates = new Set();
+            let chipMeters = 0;
+            let coreMeters = 0;
+            let actualMeters = 0;
+            let billableMeters = 0;
+            let wipMeters = 0;
+
+            logs.forEach(l => {
+                const chip = Number(l.chipMeters) || 0;
+                const core = Number(l.coreMeters) || 0;
+                const total = chip + core;
+                chipMeters += chip;
+                coreMeters += core;
+                actualMeters += total;
+                if (total > 0 && l.date) uniqueProdDates.add(l.date);
+                if (l.status === 'COMPLETED') {
+                    billableMeters += total;
+                } else {
+                    wipMeters += total;
+                }
+            });
+
+            const productionDays = uniqueProdDates.size;
+            const periodAvg = actualMeters / periodDays;
+            const prodRate = productionDays > 0 ? actualMeters / productionDays : 0;
+
+            return {
+                periodDays,
+                productionDays,
+                chipMeters,
+                coreMeters,
+                actualMeters,
+                billableMeters,
+                wipMeters,
+                periodAvg,
+                prodRate
+            };
+        }
+
+        function buildWellsSummary(logs) {
+            const map = new Map();
+            logs.forEach(l => {
+                const key = `${l.wellNo || '-'}||${l.customer || '-'}||${l.area || '-'}`;
+                if (!map.has(key)) {
+                    map.set(key, {
+                        wellNo: l.wellNo || '-',
+                        area: l.area || '-',
+                        customer: l.customer || '-',
+                        daysSet: new Set(),
+                        chip: 0,
+                        core: 0,
+                        actual: 0,
+                        billable: 0,
+                        wip: 0,
+                        status: l.status || 'WIP'
+                    });
+                }
+                const row = map.get(key);
+                const chip = Number(l.chipMeters) || 0;
+                const core = Number(l.coreMeters) || 0;
+                const total = chip + core;
+                row.chip += chip;
+                row.core += core;
+                row.actual += total;
+                if (total > 0 && l.date) row.daysSet.add(l.date);
+                if (l.status === 'COMPLETED') {
+                    row.billable += total;
+                    row.status = 'COMPLETED';
+                } else {
+                    row.wip += total;
+                    if (row.status !== 'COMPLETED') row.status = 'WIP';
+                }
+            });
+
+            return Array.from(map.values()).map((r, idx) => ({
+                index: idx + 1,
+                wellNo: r.wellNo,
+                area: r.area,
+                customer: r.customer,
+                prodDays: r.daysSet.size,
+                chip: r.chip,
+                core: r.core,
+                actual: r.actual,
+                billable: r.billable,
+                wip: r.wip,
+                status: r.status
+            }));
+        }
+
+        function groupLogsByMonth(logs) {
+            const groups = new Map();
+            logs.forEach(l => {
+                const ym = (l.date || TODAY_ISO).slice(0, 7);
+                if (!groups.has(ym)) groups.set(ym, []);
+                groups.get(ym).push(l);
+            });
+            return Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        }
+
+        // =========================================================================
+        // 4. SINGLE-FIRE PRINT, PDF & ARABIC RTL EXCEL (=SUM) EXPORT ENGINE
+        // =========================================================================
+        function buildReportDocumentHTML() {
+            const range = getActiveDateRange();
+            const logs = getFilteredProductionLogs();
+            const metrics = computeMetrics(logs, range.from, range.to);
+            const app = state.appearance || DEFAULT_APPEARANCE;
+            const brandName = `${app.brandTitleAr || 'سادن للهندسة'} (${app.brandTitleEn || 'Sadn Engineering'})`;
+
+            const kpiBar = `
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;font-size:12px;">
+                    <div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;">
+                        <div style="color:#475569;font-size:11px;">${t('periodDays')}</div>
+                        <div style="font-weight:800;font-size:15px;">${metrics.periodDays}</div>
+                    </div>
+                    <div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;">
+                        <div style="color:#475569;font-size:11px;">${t('productionDays')}</div>
+                        <div style="font-weight:800;font-size:15px;">${metrics.productionDays}</div>
+                    </div>
+                    <div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;">
+                        <div style="color:#475569;font-size:11px;">${t('periodAvg')} (m/day)</div>
+                        <div style="font-weight:800;font-size:15px;">${metrics.periodAvg.toFixed(2)}</div>
+                    </div>
+                    <div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;">
+                        <div style="color:#475569;font-size:11px;">${t('prodRate')} (m/work day)</div>
+                        <div style="font-weight:800;font-size:15px;">${metrics.prodRate.toFixed(2)}</div>
+                    </div>
+                </div>
+            `;
+
+            if (state.reportViewType === 'wells') {
+                const wells = buildWellsSummary(logs);
+                const rowsHtml = wells.length ? wells.map(w => `
+                    <tr>
+                        <td>${w.index}</td>
+                        <td>${escapeHtml(w.wellNo)}</td>
+                        <td>${escapeHtml(w.area)}</td>
+                        <td>${escapeHtml(w.customer)}</td>
+                        <td>${w.prodDays}</td>
+                        <td>${w.chip}</td>
+                        <td>${w.core}</td>
+                        <td>${w.actual}</td>
+                        <td>${w.billable}</td>
+                        <td>${w.wip}</td>
+                        <td>${w.status === 'COMPLETED' ? 'مكتمل (قابل للمطالبة)' : 'قيد الحفر (WIP)'}</td>
+                    </tr>
+                `).join('') : `<tr><td colspan="11" style="text-align:center;padding:16px;">لا توجد بيانات ضمن الفلترة المحددة</td></tr>`;
+
+                return `
+                    <div dir="rtl" style="font-family:'Cairo','Tajawal',sans-serif;color:#0f172a;padding:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:12px;">
+                            <div>
+                                <h2 style="margin:0;font-size:18px;font-weight:900;">${escapeHtml(brandName)} — ${t('wellsSummary')}</h2>
+                                <div style="font-size:12px;color:#475569;">${escapeHtml(range.label)}</div>
+                            </div>
+                            <div style="font-size:11px;color:#64748b;">تاريخ الإصدار: ${TODAY_ISO}</div>
+                        </div>
+                        ${kpiBar}
+                        <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px;text-align:center;">
+                            <thead style="background:#f1f5f9;font-weight:800;">
+                                <tr>
+                                    <th>#</th>
+                                    <th>رقم البئر</th>
+                                    <th>المنطقة</th>
+                                    <th>العميل</th>
+                                    <th>أيام الإنتاج</th>
+                                    <th>فتاتي (m)</th>
+                                    <th>كور (m)</th>
+                                    <th>الإجمالي الفعلي (m)</th>
+                                    <th>قابل للمطالبة (m)</th>
+                                    <th>قيد الحفر WIP (m)</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot style="background:#e2e8f0;font-weight:900;">
+                                <tr>
+                                    <td colspan="5">الإجمالي الكلي</td>
+                                    <td>${metrics.chipMeters}</td>
+                                    <td>${metrics.coreMeters}</td>
+                                    <td>${metrics.actualMeters}</td>
+                                    <td>${metrics.billableMeters}</td>
+                                    <td>${metrics.wipMeters}</td>
+                                    <td>—</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                `;
+            }
+
+            const monthGroups = groupLogsByMonth(logs);
+            if (!monthGroups.length) {
+                return `
+                    <div dir="rtl" style="font-family:'Cairo','Tajawal',sans-serif;color:#0f172a;padding:12px;">
+                        <h2>${escapeHtml(brandName)} — ${t('dailyDrilling')}</h2>
+                        <p>${escapeHtml(range.label)}</p>
+                        <p style="padding:16px;border:1px solid #cbd5e1;text-align:center;">لا توجد سجلات إنتاج ضمن هذه الفترة.</p>
+                    </div>
+                `;
+            }
+
+            return monthGroups.map(([ym, mLogs], idx) => {
+                const [yStr, mStr] = ym.split('-').map(Number);
+                const mLastDay = new Date(Date.UTC(yStr, mStr, 0)).getUTCDate();
+                const mFrom = `${ym}-01`;
+                const mTo = `${ym}-${String(mLastDay).padStart(2, '0')}`;
+                const effFrom = mFrom > range.from ? mFrom : range.from;
+                const effTo = mTo < range.to ? mTo : range.to;
+                const mStats = computeMetrics(mLogs, effFrom, effTo);
+                const pageBreakStyle = idx < monthGroups.length - 1 ? 'page-break-after:always;break-after:page;' : '';
+
+                const rowsHtml = mLogs.map((l, rIdx) => {
+                    const chip = Number(l.chipMeters) || 0;
+                    const core = Number(l.coreMeters) || 0;
+                    const total = chip + core;
+                    return `
+                        <tr>
+                            <td>${rIdx + 1}</td>
+                            <td>${escapeHtml(l.date)}</td>
+                            <td>${escapeHtml(l.dayName || getDayNameAr(l.date))}</td>
+                            <td>${escapeHtml(l.wellNo || '-')}</td>
+                            <td>${escapeHtml(l.area || '-')}</td>
+                            <td>${escapeHtml(l.customer || '-')}</td>
+                            <td>${chip}</td>
+                            <td>${core}</td>
+                            <td>${total}</td>
+                            <td>${l.status === 'COMPLETED' ? 'مكتمل (قابل للمطالبة)' : 'قيد الحفر (WIP)'}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div dir="rtl" class="month-sheet" style="font-family:'Cairo','Tajawal',sans-serif;color:#0f172a;padding:12px;${pageBreakStyle}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">
+                            <div>
+                                <h2 style="margin:0;font-size:17px;font-weight:900;">${escapeHtml(brandName)} — ${t('dailyDrilling')} (${ym})</h2>
+                                <div style="font-size:12px;color:#475569;">الفترة: ${effFrom} إلى ${effTo} | ${escapeHtml(range.label)}</div>
+                            </div>
+                            <div style="font-size:11px;color:#64748b;">ورقة شهر ${idx + 1} من ${monthGroups.length}</div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;font-size:11px;">
+                            <div style="border:1px solid #cbd5e1;padding:6px;border-radius:6px;">أيام المدة: <b>${mStats.periodDays}</b></div>
+                            <div style="border:1px solid #cbd5e1;padding:6px;border-radius:6px;">أيام الإنتاج: <b>${mStats.productionDays}</b></div>
+                            <div style="border:1px solid #cbd5e1;padding:6px;border-radius:6px;">متوسط المدة: <b>${mStats.periodAvg.toFixed(2)}</b></div>
+                            <div style="border:1px solid #cbd5e1;padding:6px;border-radius:6px;">معدل الإنتاج: <b>${mStats.prodRate.toFixed(2)}</b></div>
+                        </div>
+                        <table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:center;">
+                            <thead style="background:#f1f5f9;font-weight:800;">
+                                <tr>
+                                    <th>#</th>
+                                    <th>التاريخ</th>
+                                    <th>اليوم</th>
+                                    <th>رقم البئر</th>
+                                    <th>المنطقة</th>
+                                    <th>العميل</th>
+                                    <th>فتاتي (m)</th>
+                                    <th>كور (m)</th>
+                                    <th>الإجمالي (m)</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot style="background:#e2e8f0;font-weight:900;">
+                                <tr>
+                                    <td colspan="6">إجمالي الشهر (${ym}) — الفعلي: ${mStats.actualMeters}m | قابل للمطالبة: ${mStats.billableMeters}m | WIP: ${mStats.wipMeters}m</td>
+                                    <td>${mStats.chipMeters}</td>
+                                    <td>${mStats.coreMeters}</td>
+                                    <td>${mStats.actualMeters}</td>
+                                    <td>—</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function triggerSinglePrint() {
+            if (isPrintingLock) return;
+            isPrintingLock = true;
+
+            const mount = document.getElementById('printMount');
+            mount.innerHTML = buildReportDocumentHTML();
+            mount.classList.remove('hidden');
+
+            let released = false;
+            const cleanup = () => {
+                if (released) return;
+                released = true;
+                mount.classList.add('hidden');
+                mount.innerHTML = '';
+                isPrintingLock = false;
+                window.removeEventListener('afterprint', cleanup);
+            };
+
+            window.addEventListener('afterprint', cleanup, { once: true });
+
+            requestAnimationFrame(() => {
+                try {
+                    window.print();
+                } finally {
+                    setTimeout(cleanup, 600);
+                }
+            });
+        }
+
+        function exportReportPDF() {
+            triggerSinglePrint();
+        }
+
+        function colLetter(idx) {
+            let s = '';
+            let n = idx + 1;
+            while (n > 0) {
+                const rem = (n - 1) % 26;
+                s = String.fromCharCode(65 + rem) + s;
+                n = Math.floor((n - 1) / 26);
+            }
+            return s;
+        }
+
+        function exportReportExcel() {
+            const range = getActiveDateRange();
+            const logs = getFilteredProductionLogs();
+            const metrics = computeMetrics(logs, range.from, range.to);
+            const app = state.appearance || DEFAULT_APPEARANCE;
+            const title = `${app.brandTitleAr || 'سادن للهندسة'} - ${state.reportViewType === 'wells' ? 'ملخص الآبار' : 'الحفر اليومي'}`;
+
+            let bodyRows = '';
+            let sumRow = '';
+
+            if (state.reportViewType === 'wells') {
+                const wells = buildWellsSummary(logs);
+                const startRow = 6;
+                wells.forEach((w) => {
+                    bodyRows += `
+                        <tr>
+                            <td>${w.index}</td>
+                            <td>${escapeHtml(w.wellNo)}</td>
+                            <td>${escapeHtml(w.area)}</td>
+                            <td>${escapeHtml(w.customer)}</td>
+                            <td>${w.prodDays}</td>
+                            <td>${w.chip}</td>
+                            <td>${w.core}</td>
+                            <td>${w.actual}</td>
+                            <td>${w.billable}</td>
+                            <td>${w.wip}</td>
+                            <td>${w.status === 'COMPLETED' ? 'مكتمل' : 'قيد الحفر'}</td>
+                        </tr>
+                    `;
+                });
+                const endRow = Math.max(startRow, startRow + wells.length - 1);
+                sumRow = `
+                    <tr style="font-weight:bold;background:#e2e8f0;">
+                        <td colspan="4">الإجمالي (SUM)</td>
+                        <td>=SUM(${colLetter(4)}${startRow}:${colLetter(4)}${endRow})</td>
+                        <td>=SUM(${colLetter(5)}${startRow}:${colLetter(5)}${endRow})</td>
+                        <td>=SUM(${colLetter(6)}${startRow}:${colLetter(6)}${endRow})</td>
+                        <td>=SUM(${colLetter(7)}${startRow}:${colLetter(7)}${endRow})</td>
+                        <td>=SUM(${colLetter(8)}${startRow}:${colLetter(8)}${endRow})</td>
+                        <td>=SUM(${colLetter(9)}${startRow}:${colLetter(9)}${endRow})</td>
+                        <td></td>
+                    </tr>
+                `;
+            } else {
+                const startRow = 6;
+                logs.forEach((l, idx) => {
+                    const chip = Number(l.chipMeters) || 0;
+                    const core = Number(l.coreMeters) || 0;
+                    const total = chip + core;
+                    bodyRows += `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td>${escapeHtml(l.date)}</td>
+                            <td>${escapeHtml(l.dayName || getDayNameAr(l.date))}</td>
+                            <td>${escapeHtml(l.wellNo || '-')}</td>
+                            <td>${escapeHtml(l.area || '-')}</td>
+                            <td>${escapeHtml(l.customer || '-')}</td>
+                            <td>${chip}</td>
+                            <td>${core}</td>
+                            <td>${total}</td>
+                            <td>${l.status === 'COMPLETED' ? 'مكتمل' : 'قيد الحفر'}</td>
+                        </tr>
+                    `;
+                });
+                const endRow = Math.max(startRow, startRow + logs.length - 1);
+                sumRow = `
+                    <tr style="font-weight:bold;background:#e2e8f0;">
+                        <td colspan="6">الإجمالي (SUM)</td>
+                        <td>=SUM(${colLetter(6)}${startRow}:${colLetter(6)}${endRow})</td>
+                        <td>=SUM(${colLetter(7)}${startRow}:${colLetter(7)}${endRow})</td>
+                        <td>=SUM(${colLetter(8)}${startRow}:${colLetter(8)}${endRow})</td>
+                        <td></td>
+                    </tr>
+                `;
+            }
+
+            const headers = state.reportViewType === 'wells'
+                ? `<tr><th>#</th><th>رقم البئر</th><th>المنطقة</th><th>العميل</th><th>أيام الإنتاج</th><th>فتاتي (m)</th><th>كور (m)</th><th>الإجمالي الفعلي (m)</th><th>قابل للمطالبة (m)</th><th>WIP (m)</th><th>الحالة</th></tr>`
+                : `<tr><th>#</th><th>التاريخ</th><th>اليوم</th><th>رقم البئر</th><th>المنطقة</th><th>العميل</th><th>فتاتي (m)</th><th>كور (m)</th><th>الإجمالي (m)</th><th>الحالة</th></tr>`;
+
+            const xlsHtml = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8" />
+                    <style>
+                        body { direction: rtl; font-family: 'Cairo', 'Arial', sans-serif; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { border: 1px solid #94a3b8; padding: 6px; text-align: center; }
+                        th { background-color: #f1f5f9; font-weight: bold; }
+                    </style>
+                </head>
+                <body dir="rtl">
+                    <table>
+                        <tr><td colspan="10" style="font-weight:bold;font-size:15px;text-align:right;">${escapeHtml(title)} — ${escapeHtml(range.label)}</td></tr>
+                        <tr><td colspan="10" style="text-align:right;">أيام المدة: ${metrics.periodDays} | أيام الإنتاج: ${metrics.productionDays} | متوسط المدة: ${metrics.periodAvg.toFixed(2)} | معدل الإنتاج: ${metrics.prodRate.toFixed(2)}</td></tr>
+                        <tr><td colspan="10"></td></tr>
+                        <tr><td colspan="10"></td></tr>
+                        ${headers}
+                        ${bodyRows}
+                        ${sumRow}
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\uFEFF' + xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sadn_Engineering_${state.reportViewType}_${range.from}_to_${range.to}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف Excel بالعربية مع معادلات المجموع =SUM', 'success');
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION, SIDEBAR & TOP SUB-NAVIGATION BAR RENDERING
+        // =========================================================================
+        function getNavItemsForUser() {
+            const user = getCurrentUser();
+            const meta = getRoleMeta(user.role);
+            const items = [
+                { id: 'dashboard', label: t('dashboard'), icon: '📊' },
+                { id: 'branches', label: t('branches'), icon: '🏢' },
+                { id: 'production', label: t('production'), icon: '⛏️' }
+            ];
+            if (meta.canManageReports) {
+                items.push({ id: 'reports', label: t('reports'), icon: '📁' });
+            }
+            if (meta.rank >= ROLES.MIN_GEO.rank) {
+                items.push({ id: 'users', label: t('users'), icon: '👥' });
+            }
+            if (meta.canEditAppearance) {
+                items.push({ id: 'appearance', label: t('appearance'), icon: '🎨' });
+            }
+            items.push({ id: 'profile', label: t('profile'), icon: '👤' });
+            return items;
+        }
+
+        function navigateTo(tabId) {
+            const items = getNavItemsForUser();
+            if (!items.some(i => i.id === tabId)) {
+                tabId = 'dashboard';
+            }
+            state.activeTab = tabId;
+            saveState();
+            toggleSidebar(false);
+            renderAll();
+        }
+
+        function setProdSubTab(subTab) {
+            const user = getCurrentUser();
+            const meta = getRoleMeta(user.role);
+            if (subTab === 'entry' && !meta.canEnterProd) {
+                state.prodSubTab = 'view';
+            } else {
+                state.prodSubTab = subTab;
+            }
+            saveState();
+            renderAll();
+        }
+
+        function toggleSidebar(open) {
+            const sb = document.getElementById('mainSidebar');
+            const bd = document.getElementById('sidebarBackdrop');
+            if (!sb || !bd) return;
+            if (open) {
+                sb.classList.remove('closed-mobile');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('closed-mobile');
+                bd.classList.add('hidden');
+            }
+        }
+
+        function toggleDesktopSidebar() {
+            state.sidebarCollapsed = !state.sidebarCollapsed;
+            saveState();
+            const sb = document.getElementById('mainSidebar');
+            if (sb) {
+                sb.classList.toggle('w-72', !state.sidebarCollapsed);
+                sb.classList.toggle('w-20', state.sidebarCollapsed);
+            }
+        }
+
+        function renderSidebarNav() {
+            const nav = document.getElementById('sidebarNav');
+            if (!nav) return;
+            const items = getNavItemsForUser();
+            const primaryColor = (state.appearance && state.appearance.primaryColor) || '#f59e0b';
+            const radiusBtn = (state.appearance && state.appearance.radiusPx) ? `${Math.max(6, state.appearance.radiusPx - 2)}px` : '12px';
+
+            nav.innerHTML = items.map(item => {
+                const active = state.activeTab === item.id;
+                const activeStyle = active
+                    ? `background-color:${escapeAttr(primaryColor)};color:#020617;border-radius:${escapeAttr(radiusBtn)};`
+                    : `border-radius:${escapeAttr(radiusBtn)};`;
+                return `
+                    <button onclick="navigateTo('${item.id}')" style="${activeStyle}"
+                        class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs sm:text-sm font-bold transition ${
+                            active ? 'font-black shadow-sm' : 'text-slate-300 hover:bg-slate-800/80'
+                        }">
+                        <span class="text-base shrink-0">${item.icon}</span>
+                        <span class="truncate ${state.sidebarCollapsed ? 'lg:hidden' : ''}">${escapeHtml(item.label)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderTopSubNav() {
+            const subNav = document.getElementById('topSubNav');
+            if (!subNav) return;
+            const user = getCurrentUser();
+            const meta = getRoleMeta(user.role);
+            const primaryColor = (state.appearance && state.appearance.primaryColor) || '#f59e0b';
+
+            if (state.activeTab === 'production') {
+                if (meta.readOnlyProd) {
+                    state.prodSubTab = 'view';
+                    subNav.innerHTML = `
+                        <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-500/15 text-sky-400 border border-sky-500/30">${t('prodView')} — وضع القراءة فقط</span>
+                    `;
+                    return;
+                }
+                subNav.innerHTML = `
+                    <button onclick="setProdSubTab('entry')" style="${state.prodSubTab === 'entry' ? `background:${escapeAttr(primaryColor)};color:#020617;` : ''}"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-black border border-slate-200 dark:border-slate-700 transition">
+                        ✏️ ${t('prodEntry')}
+                    </button>
+                    <button onclick="setProdSubTab('view')" style="${state.prodSubTab === 'view' ? `background:${escapeAttr(primaryColor)};color:#020617;` : ''}"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-black border border-slate-200 dark:border-slate-700 transition">
+                        📈 ${t('prodView')}
+                    </button>
+                `;
+                return;
+            }
+
+            if (state.activeTab === 'appearance') {
+                subNav.innerHTML = `
+                    <span class="px-3 py-1 rounded-lg text-xs font-black bg-amber-500/15 text-amber-400">🎨 مظهر وهوية الموقع — سادن للهندسة (صاحب الموقع فقط)</span>
+                `;
+                return;
+            }
+
+            subNav.innerHTML = `
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ${escapeHtml(getNavItemsForUser().find(i => i.id === state.activeTab)?.label || '')}
+                </span>
+            `;
+        }
+
+        // =========================================================================
+        // 6. VIEWS: DASHBOARD, BRANCHES, PRODUCTION, REPORTS, RBAC, APPEARANCE, PROFILE
+        // =========================================================================
+        function renderAll() {
+            applyAppearance();
+            renderSidebarNav();
+            renderTopSubNav();
+
+            const main = document.getElementById('appMain');
+            if (!main) return;
+
+            switch (state.activeTab) {
+                case 'branches':
+                    main.innerHTML = renderBranchesView();
+                    break;
+                case 'production':
+                    main.innerHTML = state.prodSubTab === 'entry' && getRoleMeta(getCurrentUser().role).canEnterProd
+                        ? renderProductionEntryView()
+                        : renderProductionViewAndReports();
+                    break;
+                case 'reports':
+                    main.innerHTML = renderReportsView();
+                    break;
+                case 'users':
+                    main.innerHTML = renderUsersHierarchyView();
+                    break;
+                case 'appearance':
+                    main.innerHTML = renderAppearanceStudioView();
+                    break;
+                case 'profile':
+                    main.innerHTML = renderMyProfileView();
+                    break;
+                case 'dashboard':
+                default:
+                    main.innerHTML = renderDashboardView();
+                    break;
+            }
+        }
+
+        function renderDashboardView() {
+            const logs = getScopedProductionLogs();
+            const metrics = computeMetrics(logs, '2026-01-01', TODAY_ISO);
+            const activeSub = (state.appearance && state.appearance.secondaryColor) || '#0ea5e9';
+
+            return `
+                <div class="space-y-5">
+                    <div class="portal-card p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-black">مرحباً بك في بوابة سادن للهندسة</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">نظام إدارة التعدين والاستكشاف والعمليات — جاهز للتشغيل الفعلي</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${getRoleMeta(getCurrentUser().role).canEnterProd ? `
+                                <button onclick="navigateTo('production');setProdSubTab('entry');" class="portal-btn px-4 py-2 text-xs font-black bg-amber-500 text-slate-950 hover:bg-amber-600">+ ${t('prodEntry')}</button>
+                            ` : ''}
+                            <button onclick="navigateTo('production');setProdSubTab('view');" class="portal-btn px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700">${t('prodView')}</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="portal-card p-4">
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">${t('actualMeters')}</div>
+                            <div class="text-2xl font-black mt-1">${metrics.actualMeters} m</div>
+                            <div class="text-[11px] text-slate-400 mt-1">فتاتي: ${metrics.chipMeters}m | كور: ${metrics.coreMeters}m</div>
+                        </div>
+                        <div class="portal-card p-4">
+                            <div class="text-xs text-emerald-500 font-bold">${t('billableMeters')}</div>
+                            <div class="text-2xl font-black text-emerald-500 mt-1">${metrics.billableMeters} m</div>
+                            <div class="text-[11px] text-slate-400 mt-1">الآبار المكتملة</div>
+                        </div>
+                        <div class="portal-card p-4">
+                            <div class="text-xs font-bold" style="color:${escapeAttr(activeSub)}">${t('wipMeters')}</div>
+                            <div class="text-2xl font-black mt-1" style="color:${escapeAttr(activeSub)}">${metrics.wipMeters} m</div>
+                            <div class="text-[11px] text-slate-400 mt-1">الآبار قيد الحفر</div>
+                        </div>
+                        <div class="portal-card p-4">
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">${t('productionDays')} / ${t('prodRate')}</div>
+                            <div class="text-2xl font-black mt-1">${metrics.productionDays} <span class="text-xs font-bold">يوم</span></div>
+                            <div class="text-[11px] text-slate-400 mt-1">معدل الإنتاج: ${metrics.prodRate.toFixed(2)} m/يوم</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBranchesView() {
+            return `
+                <div class="space-y-4">
+                    <div class="portal-card p-5">
+                        <h2 class="text-lg font-black">فروع وأقسام سادن للهندسة</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">مواقع العمل والقطاعات الجيولوجية والهندسية في مصر والسعودية</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${BRANCHES_AND_DEPARTMENTS.map(b => `
+                            <div class="portal-card p-5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500/15 text-amber-500">${escapeHtml(b.country)}</span>
+                                    <span class="text-xs text-slate-400 font-mono">${escapeHtml(b.id)}</span>
+                                </div>
+                                <h3 class="font-black text-base">${escapeHtml(b.nameAr)}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(b.nameEn)}</p>
+                                <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-xs font-bold">
+                                    القسم: ${escapeHtml(b.deptAr)} (${escapeHtml(b.deptEn)})
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProductionEntryView() {
+            const editing = state.editingLogId
+                ? state.productionLogs.find(l => l.id === state.editingLogId)
+                : null;
+
+            const defaultDate = editing ? editing.date : TODAY_ISO;
+            const defaultDay = editing ? editing.dayName : getDayNameAr(defaultDate);
+
+            return `
+                <div class="portal-card p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div>
+                            <h2 class="text-lg font-black">${editing ? 'تعديل سجل إنتاج يومي' : 'إدخال سجل إنتاج يومي جديد'}</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">يتم حساب الإجمالي تلقائياً وتحديد اليوم بناءً على التاريخ</p>
+                        </div>
+                        <button onclick="setProdSubTab('view')" class="portal-btn px-3.5 py-1.5 text-xs font-bold border border-slate-300 dark:border-slate-700">الانتقال إلى ${t('prodView')} →</button>
+                    </div>
+
+                    <form onsubmit="saveProductionLog(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">التاريخ</label>
+                            <input type="date" id="prodDate" max="${TODAY_ISO}" value="${escapeAttr(defaultDate)}" onchange="syncEntryDayName()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">اليوم</label>
+                            <input type="text" id="prodDay" value="${escapeAttr(defaultDay)}" readonly class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-sm font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">رقم البئر</label>
+                            <input type="text" id="prodWellNo" value="${escapeAttr(editing ? editing.wellNo : '')}" required placeholder="مثال: BH-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">المنطقة / الموقع</label>
+                            <input type="text" id="prodArea" value="${escapeAttr(editing ? editing.area : '')}" required placeholder="اسم المنطقة" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">اسم العميل</label>
+                            <input type="text" id="prodCustomer" value="${escapeAttr(editing ? editing.customer : '')}" required placeholder="اسم العميل" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">حفر فتاتي (m)</label>
+                            <input type="number" step="0.01" min="0" id="prodChip" value="${editing ? editing.chipMeters : 0}" oninput="calcEntryTotal()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">حفر كور (m)</label>
+                            <input type="number" step="0.01" min="0" id="prodCore" value="${editing ? editing.coreMeters : 0}" oninput="calcEntryTotal()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">حالة البئر</label>
+                            <select id="prodStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+                                <option value="WIP" ${(!editing || editing.status === 'WIP') ? 'selected' : ''}>قيد الحفر (WIP)</option>
+                                <option value="COMPLETED" ${(editing && editing.status === 'COMPLETED') ? 'selected' : ''}>مكتمل (قابل للمطالبة)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block text-xs font-bold mb-1">ملاحظات فنية</label>
+                            <input type="text" id="prodNotes" value="${escapeAttr(editing ? (editing.notes || '') : '')}" placeholder="ملاحظات الحفر أو الجيولوجيا..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">الإجمالي اليومي (m)</label>
+                            <input type="text" id="prodTotalDisplay" value="${editing ? ((Number(editing.chipMeters) || 0) + (Number(editing.coreMeters) || 0)) : 0}" readonly class="w-full px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 font-black text-sm" />
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2 pt-2">
+                            ${editing ? `<button type="button" onclick="cancelEditLog()" class="portal-btn px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700">إلغاء التعديل</button>` : ''}
+                            <button type="submit" class="portal-btn px-6 py-2.5 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950">${editing ? 'تحديث السجل' : 'حفظ السجل'}</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function syncEntryDayName() {
+            const dEl = document.getElementById('prodDate');
+            const dayEl = document.getElementById('prodDay');
+            if (dEl && dayEl && dEl.value) {
+                dayEl.value = getDayNameAr(dEl.value);
+            }
+        }
+
+        function calcEntryTotal() {
+            const c = Number(document.getElementById('prodChip')?.value) || 0;
+            const k = Number(document.getElementById('prodCore')?.value) || 0;
+            const out = document.getElementById('prodTotalDisplay');
+            if (out) out.value = (c + k).toFixed(2).replace(/\.00$/, '');
+        }
+
+        function saveProductionLog(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!getRoleMeta(user.role).canEnterProd) return;
+
+            const date = document.getElementById('prodDate').value;
+            const wellNo = document.getElementById('prodWellNo').value.trim();
+            const area = document.getElementById('prodArea').value.trim();
+            const customer = document.getElementById('prodCustomer').value.trim();
+            const chipMeters = Math.max(0, Number(document.getElementById('prodChip').value) || 0);
+            const coreMeters = Math.max(0, Number(document.getElementById('prodCore').value) || 0);
+            const status = document.getElementById('prodStatus').value;
+            const notes = document.getElementById('prodNotes').value.trim();
+
+            if (!date || !wellNo || !area || !customer) return;
+
+            if (state.editingLogId) {
+                const idx = state.productionLogs.findIndex(l => l.id === state.editingLogId);
+                if (idx !== -1) {
+                    state.productionLogs[idx] = {
+                        ...state.productionLogs[idx],
+                        date,
+                        dayName: getDayNameAr(date),
+                        wellNo,
+                        area,
+                        customer,
+                        chipMeters,
+                        coreMeters,
+                        status,
+                        notes,
+                        updatedBy: user.fullName
+                    };
+                }
+                state.editingLogId = null;
+                showToast('تم تحديث سجل الإنتاج بنجاح', 'success');
+            } else {
+                state.productionLogs.push({
+                    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    date,
+                    dayName: getDayNameAr(date),
+                    wellNo,
+                    area,
+                    customer,
+                    chipMeters,
+                    coreMeters,
+                    status,
+                    notes,
+                    createdBy: user.fullName
+                });
+                showToast('تم حفظ سجل الإنتاج بنجاح', 'success');
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function startEditLog(id) {
+            if (!getRoleMeta(getCurrentUser().role).canEditProd) return;
+            state.editingLogId = id;
+            state.activeTab = 'production';
+            state.prodSubTab = 'entry';
+            saveState();
+            renderAll();
+        }
+
+        function cancelEditLog() {
+            state.editingLogId = null;
+            saveState();
+            renderAll();
+        }
+
+        function deleteLog(id) {
+            if (!getRoleMeta(getCurrentUser().role).canDeleteProd) return;
+            state.productionLogs = state.productionLogs.filter(l => l.id !== id);
+            saveState();
+            showToast('تم حذف السجل', 'info');
+            renderAll();
+        }
+
+        function renderProductionViewAndReports() {
+            const user = getCurrentUser();
+            const meta = getRoleMeta(user.role);
+            const weeks = ensureValidWeekSelection();
+            const range = getActiveDateRange();
+            const logs = getFilteredProductionLogs();
+            const metrics = computeMetrics(logs, range.from, range.to);
+            const wells = buildWellsSummary(logs);
+            const primaryColor = (state.appearance && state.appearance.primaryColor) || '#f59e0b';
+
+            return `
+                <div class="space-y-5">
+                    <div class="portal-card p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="setReportMode('monthly')" style="${state.reportMode === 'monthly' ? `background:${escapeAttr(primaryColor)};color:#020617;` : ''}"
+                                    class="portal-btn px-3.5 py-2 text-xs font-black border border-slate-300 dark:border-slate-700">${t('monthlyReports')}</button>
+                                <button onclick="setReportMode('weekly')" style="${state.reportMode === 'weekly' ? `background:${escapeAttr(primaryColor)};color:#020617;` : ''}"
+                                    class="portal-btn px-3.5 py-2 text-xs font-black border border-slate-300 dark:border-slate-700">${t('weeklyReports')}</button>
+                                <button onclick="setReportMode('custom')" style="${state.reportMode === 'custom' ? `background:${escapeAttr(primaryColor)};color:#020617;` : ''}"
+                                    class="portal-btn px-3.5 py-2 text-xs font-black border border-slate-300 dark:border-slate-700">${t('customPeriod')}</button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="setReportViewType(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-black">
+                                    <option value="daily" ${state.reportViewType === 'daily' ? 'selected' : ''}>${t('dailyDrilling')}</option>
+                                    <option value="wells" ${state.reportViewType === 'wells' ? 'selected' : ''}>${t('wellsSummary')}</option>
+                                </select>
+                                <button onclick="triggerSinglePrint()" class="portal-btn px-3.5 py-2 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950">🖨️ ${t('printReport')}</button>
+                                <button onclick="exportReportPDF()" class="portal-btn px-3.5 py-2 text-xs font-black bg-rose-600 hover:bg-rose-700 text-white">📄 ${t('exportPdf')}</button>
+                                <button onclick="exportReportExcel()" class="portal-btn px-3.5 py-2 text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white">📊 ${t('exportExcel')}</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                            ${state.reportMode === 'monthly' ? `
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">الشهر</label>
+                                    <input type="month" value="${escapeAttr(state.selectedMonth)}" max="${TODAY_ISO.slice(0, 7)}" onchange="state.selectedMonth=this.value;saveState();renderAll();" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
+                                </div>
+                            ` : ''}
+                            ${state.reportMode === 'weekly' ? `
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-bold mb-1">الأسبوع (الأسابيع المنقضية والحالية فقط)</label>
+                                    <select onchange="state.selectedWeekKey=this.value;saveState();renderAll();" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                                        ${weeks.slice().reverse().map(w => `
+                                            <option value="${w.key}" ${state.selectedWeekKey === w.key ? 'selected' : ''}>
+                                                الأسبوع ${w.weekNo}: ${w.start} → ${w.end > TODAY_ISO ? TODAY_ISO : w.end} ${w.isCurrent ? '(الأسبوع الحالي)' : ''}
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            ` : ''}
+                            ${state.reportMode === 'custom' ? `
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">من تاريخ</label>
+                                    <input type="date" value="${escapeAttr(state.customFrom)}" max="${TODAY_ISO}" onchange="state.customFrom=this.value;saveState();renderAll();" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">إلى تاريخ</label>
+                                    <input type="date" value="${escapeAttr(state.customTo)}" max="${TODAY_ISO}" onchange="state.customTo=this.value;saveState();renderAll();" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold" />
+                                </div>
+                            ` : ''}
+
+                            ${!meta.readOnlyProd ? `
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">العميل</label>
+                                    <input type="text" value="${escapeAttr(state.filterCustomer)}" oninput="state.filterCustomer=this.value;saveState();renderAll();" placeholder="بحث بالعميل..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <label class="block text-[11px] font-bold mb-1">رقم البئر / المنطقة</label>
+                                <input type="text" value="${escapeAttr(state.filterWell)}" oninput="state.filterWell=this.value;saveState();renderAll();" placeholder="BH / منطقة..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold mb-1">الحالة</label>
+                                <select onchange="state.filterStatus=this.value;saveState();renderAll();" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                                    <option value="ALL" ${state.filterStatus === 'ALL' ? 'selected' : ''}>الكل</option>
+                                    <option value="COMPLETED" ${state.filterStatus === 'COMPLETED' ? 'selected' : ''}>مكتمل (قابل للمطالبة)</option>
+                                    <option value="WIP" ${state.filterStatus === 'WIP' ? 'selected' : ''}>قيد الحفر (WIP)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-slate-400 font-bold">${t('actualMeters')}</div>
+                            <div class="text-lg font-black mt-0.5">${metrics.actualMeters} m</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-emerald-500 font-bold">${t('billableMeters')}</div>
+                            <div class="text-lg font-black text-emerald-500 mt-0.5">${metrics.billableMeters} m</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-sky-400 font-bold">${t('wipMeters')}</div>
+                            <div class="text-lg font-black text-sky-400 mt-0.5">${metrics.wipMeters} m</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-slate-400 font-bold">${t('periodDays')}</div>
+                            <div class="text-lg font-black mt-0.5">${metrics.periodDays}</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-slate-400 font-bold">${t('productionDays')}</div>
+                            <div class="text-lg font-black mt-0.5">${metrics.productionDays}</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-slate-400 font-bold">${t('periodAvg')}</div>
+                            <div class="text-lg font-black mt-0.5">${metrics.periodAvg.toFixed(2)}</div>
+                        </div>
+                        <div class="portal-card p-3.5">
+                            <div class="text-[11px] text-amber-400 font-bold">${t('prodRate')}</div>
+                            <div class="text-lg font-black text-amber-400 mt-0.5">${metrics.prodRate.toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <div class="portal-card overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-black">${state.reportViewType === 'wells' ? t('wellsSummary') : t('dailyDrilling')} — ${escapeHtml(range.label)}</h3>
+                            <span class="text-[11px] text-slate-400">عند تعدد الأشهر يتم فصل كل شهر في ورقة مستقلة تلقائياً</span>
+                        </div>
+
+                        ${state.reportViewType === 'wells' ? `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-center border-collapse">
+                                    <thead class="bg-slate-100 dark:bg-slate-800/80 font-black">
+                                        <tr>
+                                            <th class="p-2.5 whitespace-nowrap">#</th>
+                                            <th class="p-2.5 whitespace-nowrap">رقم البئر</th>
+                                            <th class="p-2.5 whitespace-nowrap">المنطقة</th>
+                                            <th class="p-2.5 whitespace-nowrap">العميل</th>
+                                            <th class="p-2.5 whitespace-nowrap">أيام الإنتاج</th>
+                                            <th class="p-2.5 whitespace-nowrap">فتاتي (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">كور (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">الإجمالي الفعلي (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">قابل للمطالبة (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">قيد الحفر WIP (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">الحالة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                        ${wells.length ? wells.map(w => `
+                                            <tr>
+                                                <td class="p-2.5 whitespace-nowrap">${w.index}</td>
+                                                <td class="p-2.5 whitespace-nowrap font-bold">${escapeHtml(w.wellNo)}</td>
+                                                <td class="p-2.5 whitespace-nowrap">${escapeHtml(w.area)}</td>
+                                                <td class="p-2.5 whitespace-nowrap">${escapeHtml(w.customer)}</td>
+                                                <td class="p-2.5 whitespace-nowrap font-bold">${w.prodDays}</td>
+                                                <td class="p-2.5 whitespace-nowrap">${w.chip}</td>
+                                                <td class="p-2.5 whitespace-nowrap">${w.core}</td>
+                                                <td class="p-2.5 whitespace-nowrap font-black">${w.actual}</td>
+                                                <td class="p-2.5 whitespace-nowrap font-bold text-emerald-500">${w.billable}</td>
+                                                <td class="p-2.5 whitespace-nowrap font-bold text-sky-400">${w.wip}</td>
+                                                <td class="p-2.5 whitespace-nowrap">
+                                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${w.status === 'COMPLETED' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-sky-500/15 text-sky-400'}">
+                                                        ${w.status === 'COMPLETED' ? 'مكتمل' : 'قيد الحفر'}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        `).join('') : `<tr><td colspan="11" class="p-8 text-slate-400 font-bold">لا توجد بيانات مسجلة بعد</td></tr>`}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-xs text-center border-collapse">
+                                    <thead class="bg-slate-100 dark:bg-slate-800/80 font-black">
+                                        <tr>
+                                            <th class="p-2.5 whitespace-nowrap">#</th>
+                                            <th class="p-2.5 whitespace-nowrap">التاريخ</th>
+                                            <th class="p-2.5 whitespace-nowrap">اليوم</th>
+                                            <th class="p-2.5 whitespace-nowrap">رقم البئر</th>
+                                            <th class="p-2.5 whitespace-nowrap">المنطقة</th>
+                                            <th class="p-2.5 whitespace-nowrap">العميل</th>
+                                            <th class="p-2.5 whitespace-nowrap">فتاتي (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">كور (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">الإجمالي (m)</th>
+                                            <th class="p-2.5 whitespace-nowrap">الحالة</th>
+                                            ${!meta.readOnlyProd ? `<th class="p-2.5 whitespace-nowrap">إجراءات</th>` : ''}
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                        ${logs.length ? logs.map((l, idx) => {
+                                            const total = (Number(l.chipMeters) || 0) + (Number(l.coreMeters) || 0);
+                                            return `
+                                                <tr>
+                                                    <td class="p-2.5 whitespace-nowrap">${idx + 1}</td>
+                                                    <td class="p-2.5 whitespace-nowrap font-mono">${escapeHtml(l.date)}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">${escapeHtml(l.dayName || getDayNameAr(l.date))}</td>
+                                                    <td class="p-2.5 whitespace-nowrap font-bold">${escapeHtml(l.wellNo)}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">${escapeHtml(l.area)}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">${escapeHtml(l.customer)}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">${Number(l.chipMeters) || 0}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">${Number(l.coreMeters) || 0}</td>
+                                                    <td class="p-2.5 whitespace-nowrap font-black">${total}</td>
+                                                    <td class="p-2.5 whitespace-nowrap">
+                                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${l.status === 'COMPLETED' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-sky-500/15 text-sky-400'}">
+                                                            ${l.status === 'COMPLETED' ? 'مكتمل' : 'قيد الحفر'}
+                                                        </span>
+                                                    </td>
+                                                    ${!meta.readOnlyProd ? `
+                                                        <td class="p-2.5 whitespace-nowrap space-x-1 space-x-reverse">
+                                                            ${meta.canEditProd ? `<button onclick="startEditLog('${l.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-500 font-bold">تعديل</button>` : ''}
+                                                            ${meta.canDeleteProd ? `<button onclick="deleteLog('${l.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-500 font-bold">حذف</button>` : ''}
+                                                        </td>
+                                                    ` : ''}
+                                                </tr>
+                                            `;
+                                        }).join('') : `<tr><td colspan="${meta.readOnlyProd ? 10 : 11}" class="p-8 text-slate-400 font-bold">لا توجد سجلات إنتاج ضمن الفلترة الحالية</td></tr>`}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setReportMode(mode) {
+            state.reportMode = mode;
+            if (mode === 'weekly') {
+                ensureValidWeekSelection();
+            }
+            saveState();
+            renderAll();
+        }
+
+        function setReportViewType(viewType) {
+            state.reportViewType = viewType;
+            saveState();
+            renderAll();
+        }
+
+        function renderReportsView() {
+            const user = getCurrentUser();
+            const meta = getRoleMeta(user.role);
+            if (!meta.canManageReports) return renderDashboardView();
+
+            return `
+                <div class="space-y-5">
+                    <div class="portal-card p-5 space-y-4">
+                        <div>
+                            <h2 class="text-lg font-black">التقارير الفنية والملفات المرفقة</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">إدارة تقارير الحفر والجيولوجيا وإرفاق الملفات للعملاء</p>
+                        </div>
+                        <form onsubmit="addTechnicalReport(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="repTitle" required placeholder="عنوان التقرير الفني" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            <input type="text" id="repCustomer" required placeholder="اسم العميل المستهدف" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            <button type="submit" class="portal-btn px-4 py-2 text-xs font-black bg-amber-500 text-slate-950">+ إضافة تقرير</button>
+                        </form>
+                    </div>
+
+                    <div class="portal-card p-5 space-y-2">
+                        ${state.technicalReports.length ? state.technicalReports.map(r => `
+                            <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+                                <div>
+                                    <div class="font-black">${escapeHtml(r.title)}</div>
+                                    <div class="text-slate-400">العميل: ${escapeHtml(r.customer)} — بواسطة: ${escapeHtml(r.author)} (${escapeHtml(r.date)})</div>
+                                </div>
+                                <button onclick="deleteTechnicalReport('${r.id}')" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-500 font-bold">حذف</button>
+                            </div>
+                        `).join('') : `<p class="text-xs text-slate-400 text-center py-6">لا توجد تقارير فنية مضافة حالياً</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addTechnicalReport(e) {
+            e.preventDefault();
+            const title = document.getElementById('repTitle').value.trim();
+            const customer = document.getElementById('repCustomer').value.trim();
+            if (!title || !customer) return;
+            state.technicalReports.push({
+                id: 'rep_' + Date.now(),
+                title,
+                customer,
+                author: getCurrentUser().fullName,
+                date: TODAY_ISO
+            });
+            saveState();
+            renderAll();
+        }
+
+        function deleteTechnicalReport(id) {
+            state.technicalReports = state.technicalReports.filter(r => r.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // 7. STRICT DOWNWARD-ONLY HIERARCHY & USER MANAGEMENT
+        // =========================================================================
+        function getCreatableRolesForCurrentUser() {
+            const currentRank = getRoleMeta(getCurrentUser().role).rank;
+            return Object.values(ROLES).filter(r => r.rank < currentRank);
+        }
+
+        function canManageTargetUser(targetUser) {
+            if (!targetUser) return false;
+            if (isRootOwner(targetUser)) return false;
+            const myRank = getRoleMeta(getCurrentUser().role).rank;
+            const targetRank = getRoleMeta(targetUser.role).rank;
+            return myRank > targetRank;
+        }
+
+        function getVisibleUsersForCurrentUser() {
+            const current = getCurrentUser();
+            const myRank = getRoleMeta(current.role).rank;
+            return state.users.filter(u => {
+                if (u.id === current.id) return true;
+                if (isRootOwner(u)) return false;
+                return getRoleMeta(u.role).rank < myRank;
+            });
+        }
+
+        function renderUsersHierarchyView() {
+            const current = getCurrentUser();
+            const myRank = getRoleMeta(current.role).rank;
+            if (myRank < ROLES.MIN_GEO.rank) return renderDashboardView();
+
+            const creatableRoles = getCreatableRolesForCurrentUser();
+            const visibleUsers = getVisibleUsersForCurrentUser().filter(u => u.id !== current.id);
+
+            return `
+                <div class="space-y-5">
+                    <div class="portal-card p-5 space-y-4">
+                        <div>
+                            <h2 class="text-lg font-black">إدارة المستخدمين والصلاحيات (المستويات الأدنى فقط)</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">يمكنك إنشاء وتعديل بيانات وحذف الحسابات الأقل من رتبتك فقط؛ ولا تظهر أي حسابات أعلى من رتبتك.</p>
+                        </div>
+
+                        <form onsubmit="createSubordinateUser(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <input type="text" id="newUserFullName" required placeholder="الاسم الكامل" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            <input type="text" id="newUserUsername" required placeholder="اسم المستخدم" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            <input type="text" id="newUserPassword" required placeholder="كلمة المرور" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                            <select id="newUserRole" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+                                ${creatableRoles.map(r => `<option value="${r.key}">${r.labelAr} (${r.key})</option>`).join('')}
+                            </select>
+                            <button type="submit" class="portal-btn px-4 py-2 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950">+ إضافة مستخدم</button>
+                        </form>
+                    </div>
+
+                    <div class="portal-card p-5 space-y-3">
+                        <h3 class="text-sm font-black">الحسابات التابعة لصلاحيتك (${visibleUsers.length})</h3>
+                        ${visibleUsers.length ? visibleUsers.map(u => `
+                            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center overflow-hidden font-black">
+                                        ${u.avatarUrl ? `<img src="${escapeAttr(u.avatarUrl)}" class="w-full h-full object-cover" />` : escapeHtml((u.fullName || 'U').slice(0, 2))}
+                                    </div>
+                                    <div>
+                                        <div class="font-black text-sm">${escapeHtml(u.fullName)}</div>
+                                        <div class="text-slate-400">مستخدم: <span class="font-mono">${escapeHtml(u.username)}</span> | الرتبة: <b>${escapeHtml(u.role)}</b></div>
+                                    </div>
+                                </div>
+                                ${canManageTargetUser(u) ? `
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="editSubordinateUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-500 font-bold">تعديل الاسم/البيانات</button>
+                                        <button onclick="deleteSubordinateUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-500 font-bold">حذف</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('') : `<p class="text-xs text-slate-400 text-center py-6">لا توجد حسابات تابعة مضافة حتى الآن</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createSubordinateUser(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('newUserFullName').value.trim();
+            const username = document.getElementById('newUserUsername').value.trim();
+            const password = document.getElementById('newUserPassword').value;
+            const roleKey = document.getElementById('newUserRole').value;
+
+            if (!fullName || !username || !password) return;
+            const allowedKeys = getCreatableRolesForCurrentUser().map(r => r.key);
+            if (!allowedKeys.includes(roleKey)) return;
+
+            if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast('اسم المستخدم مستخدم بالفعل', 'error');
+                return;
+            }
+
+            state.users.push({
+                id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                fullName,
+                username,
+                password,
+                role: roleKey,
+                branchId: 'eg_hq',
+                customerName: roleKey === 'Customer' ? fullName : '',
+                avatarUrl: ''
+            });
+            saveState();
+            showToast('تم إنشاء الحساب بنجاح', 'success');
+            renderAll();
+        }
+
+        function editSubordinateUser(targetId) {
+            const target = state.users.find(u => u.id === targetId);
+            if (!canManageTargetUser(target)) return;
+
+            const newName = prompt('الاسم الجديد للمستخدم:', target.fullName);
+            if (newName === null) return;
+            const cleanName = newName.trim() || target.fullName;
+
+            const newUsername = prompt('اسم المستخدم الجديد:', target.username);
+            if (newUsername === null) return;
+            const cleanUser = newUsername.trim() || target.username;
+
+            const newPass = prompt('كلمة المرور الجديدة (اتركها كما هي للإبقاء عليها):', target.password);
+            if (newPass === null) return;
+
+            target.fullName = cleanName;
+            target.username = cleanUser;
+            if (newPass.length > 0) target.password = newPass;
+            if (target.role === 'Customer') target.customerName = cleanName;
+
+            saveState();
+            showToast('تم تحديث بيانات المستخدم', 'success');
+            renderAll();
+        }
+
+        function deleteSubordinateUser(targetId) {
+            const target = state.users.find(u => u.id === targetId);
+            if (!canManageTargetUser(target)) return;
+            state.users = state.users.filter(u => u.id !== targetId);
+            saveState();
+            showToast('تم حذف الحساب', 'info');
+            renderAll();
+        }
+
+        // =========================================================================
+        // 8. SITE OWNER APPEARANCE STUDIO & PERSONAL PROFILE (WITH PHOTO UPLOAD)
+        // =========================================================================
+        function renderAppearanceStudioView() {
+            const user = getCurrentUser();
+            if (!getRoleMeta(user.role).canEditAppearance) return renderDashboardView();
+            const app = state.appearance || DEFAULT_APPEARANCE;
+
+            return `
+                <div class="space-y-5">
+                    <div class="portal-card p-5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black">مظهر وهوية الموقع — سادن للهندسة</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">تخصيص الألوان، الخطوط، الحجم، استدارة الحواف، الكثافة، والشعار مباشرة مع الحفظ التلقائي</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetAppearanceDefault()" class="portal-btn px-4 py-2 text-xs font-bold border border-rose-500/40 text-rose-500">${t('resetDefault')}</button>
+                            <button onclick="saveAppearanceManual()" class="portal-btn px-5 py-2 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950">${t('save')}</button>
+                        </div>
+                    </div>
+
+                    <div class="portal-card p-5 space-y-3">
+                        <h3 class="text-sm font-black">قوالب ألوان جاهزة</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            ${APPEARANCE_PRESETS.map(p => `
+                                <button onclick="applyAppearancePreset('${p.id}')" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 flex items-center justify-between text-xs font-bold transition">
+                                    <span>${escapeHtml(p.name)}</span>
+                                    <span class="flex items-center gap-1">
+                                        <span class="w-4 h-4 rounded-full inline-block" style="background:${p.primary}"></span>
+                                        <span class="w-4 h-4 rounded-full inline-block" style="background:${p.secondary}"></span>
+                                    </span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="portal-card p-5 space-y-4">
+                            <h3 class="text-sm font-black">الألوان والخلفيات</h3>
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <label class="space-y-1 font-bold">
+                                    <span>اللون الأساسي</span>
+                                    <input type="color" value="${escapeAttr(app.primaryColor)}" oninput="updateAppearanceField('primaryColor', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                                <label class="space-y-1 font-bold">
+                                    <span>اللون الثانوي</span>
+                                    <input type="color" value="${escapeAttr(app.secondaryColor)}" oninput="updateAppearanceField('secondaryColor', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                                <label class="space-y-1 font-bold">
+                                    <span>لون القائمة الجانبية</span>
+                                    <input type="color" value="${escapeAttr(app.sidebarColor)}" oninput="updateAppearanceField('sidebarColor', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                                <label class="space-y-1 font-bold">
+                                    <span>خلفية الوضع الليلي</span>
+                                    <input type="color" value="${escapeAttr(app.darkSurface)}" oninput="updateAppearanceField('darkSurface', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                                <label class="space-y-1 font-bold">
+                                    <span>خلفية الوضع النهاري</span>
+                                    <input type="color" value="${escapeAttr(app.lightSurface)}" oninput="updateAppearanceField('lightSurface', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                                <label class="space-y-1 font-bold">
+                                    <span>لون الشريط العلوي (نهاري)</span>
+                                    <input type="color" value="${escapeAttr(app.headerColor)}" oninput="updateAppearanceField('headerColor', this.value)" class="w-full h-10 rounded-lg cursor-pointer bg-transparent" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="portal-card p-5 space-y-4">
+                            <h3 class="text-sm font-black">الخطوط، الحجم، الاستدارة والكثافة</h3>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold mb-1">الخط العربي</label>
+                                    <select onchange="updateAppearanceField('fontFamilyAr', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                                        <option value="'Cairo', 'Tajawal', sans-serif" ${app.fontFamilyAr.includes('Cairo') ? 'selected' : ''}>Cairo (كايرو)</option>
+                                        <option value="'Tajawal', 'Cairo', sans-serif" ${app.fontFamilyAr.includes('Tajawal') ? 'selected' : ''}>Tajawal (تجوّل)</option>
+                                        <option value="'Segoe UI', Tahoma, sans-serif" ${app.fontFamilyAr.includes('Segoe UI') ? 'selected' : ''}>System Sans</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">حجم الخط العام (${app.fontScale}%)</label>
+                                    <input type="range" min="85" max="125" step="5" value="${app.fontScale}" oninput="updateAppearanceField('fontScale', Number(this.value))" class="w-full" />
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">استدارة الحواف (${app.radiusPx}px)</label>
+                                    <input type="range" min="4" max="24" step="2" value="${app.radiusPx}" oninput="updateAppearanceField('radiusPx', Number(this.value))" class="w-full" />
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">كثافة المسافات</label>
+                                    <select onchange="updateAppearanceField('density', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+                                        <option value="compact" ${app.density === 'compact' ? 'selected' : ''}>مضغوط (Compact)</option>
+                                        <option value="comfortable" ${app.density === 'comfortable' ? 'selected' : ''}>متوازن (Comfortable)</option>
+                                        <option value="spacious" ${app.density === 'spacious' ? 'selected' : ''}>واسع (Spacious)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portal-card p-5 space-y-4">
+                        <h3 class="text-sm font-black">اسم الهوية وشعار الموقع</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                            <div>
+                                <label class="block font-bold mb-1">الاسم بالعربية</label>
+                                <input type="text" value="${escapeAttr(app.brandTitleAr)}" oninput="updateAppearanceField('brandTitleAr', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">الاسم بالإنجليزية</label>
+                                <input type="text" value="${escapeAttr(app.brandTitleEn)}" oninput="updateAppearanceField('brandTitleEn', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">رفع شعار مخصص للموقع</label>
+                                <input type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="w-full text-xs" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAppearanceField(key, value) {
+            state.appearance[key] = value;
+            saveState();
+            applyAppearance();
+            if (key === 'fontScale' || key === 'radiusPx') {
+                renderAll();
+            }
+        }
+
+        function applyAppearancePreset(presetId) {
+            const p = APPEARANCE_PRESETS.find(item => item.id === presetId);
+            if (!p) return;
+            state.appearance.primaryColor = p.primary;
+            state.appearance.secondaryColor = p.secondary;
+            state.appearance.sidebarColor = p.sidebar;
+            state.appearance.darkCard = p.darkCard;
+            saveState();
+            applyAppearance();
+            renderAll();
+            showToast(`تم تطبيق قالب: ${p.name}`, 'success');
+        }
+
+        function resetAppearanceDefault() {
+            state.appearance = { ...DEFAULT_APPEARANCE };
+            saveState();
+            applyAppearance();
+            renderAll();
+            showToast('تمت استعادة المظهر الافتراضي', 'info');
+        }
+
+        function saveAppearanceManual() {
+            saveState();
+            applyAppearance();
+            showToast('تم حفظ إعدادات مظهر الموقع', 'success');
+        }
+
+        function handleBrandLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            readImageAsCompressedDataUrl(file, 180, (dataUrl) => {
+                state.appearance.logoDataUrl = dataUrl;
+                saveState();
+                applyAppearance();
+                showToast('تم تحديث شعار الموقع', 'success');
+            });
+        }
+
+        function renderMyProfileView() {
+            const user = getCurrentUser();
+            const roleMeta = getRoleMeta(user.role);
+
+            return `
+                <div class="portal-card p-5 sm:p-6 max-w-2xl space-y-5">
+                    <div class="flex items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                        <div class="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center overflow-hidden font-black text-xl text-amber-500 shrink-0">
+                            ${user.avatarUrl ? `<img src="${escapeAttr(user.avatarUrl)}" alt="${escapeAttr(user.fullName)}" class="w-full h-full object-cover" />` : escapeHtml((user.fullName || 'U').slice(0, 2))}
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black">${t('profile')}</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">الصلاحية: <b>${escapeHtml(roleMeta.labelAr)}</b> (${escapeHtml(user.role)})</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="saveMyProfile(event)" class="space-y-4 text-xs">
+                        <div>
+                            <label class="block font-bold mb-1">الصورة الشخصية</label>
+                            <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="w-full" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">الاسم الكامل</label>
+                            <input type="text" id="profFullName" value="${escapeAttr(user.fullName)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">اسم المستخدم</label>
+                            <input type="text" id="profUsername" value="${escapeAttr(user.username)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">كلمة المرور</label>
+                            <input type="text" id="profPassword" value="${escapeAttr(user.password)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="portal-btn px-6 py-2.5 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950">حفظ بيانات ملفي الشخصي</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleProfilePhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            readImageAsCompressedDataUrl(file, 220, (dataUrl) => {
+                const user = getCurrentUser();
+                const target = state.users.find(u => u.id === user.id);
+                if (target) {
+                    target.avatarUrl = dataUrl;
+                    saveState();
+                    applyAppearance();
+                    renderAll();
+                    showToast('تم تحديث صورتك الشخصية', 'success');
+                }
+            });
+        }
+
+        function saveMyProfile(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            const target = state.users.find(u => u.id === user.id);
+            if (!target) return;
+
+            const newName = document.getElementById('profFullName').value.trim();
+            const newUsername = document.getElementById('profUsername').value.trim();
+            const newPassword = document.getElementById('profPassword').value;
+
+            if (!newName || !newUsername || !newPassword) return;
+
+            if (isRootOwner(target)) {
+                target.fullName = 'جيو / زياد غانم';
+                target.username = 'Zayd_Gh';
+                target.password = '123';
+            } else {
+                target.fullName = newName;
+                target.username = newUsername;
+                target.password = newPassword;
+            }
+
+            saveState();
+            applyAppearance();
+            renderAll();
+            showToast('تم حفظ بيانات الملف الشخصي', 'success');
+        }
+
+        function readImageAsCompressedDataUrl(file, maxSize, callback) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) {
+                        h = Math.round((h * maxSize) / w);
+                        w = maxSize;
+                    } else if (h >= w && h > maxSize) {
+                        w = Math.round((w * maxSize) / h);
+                        h = maxSize;
+                    }
+                    canvas.width = Math.max(1, w);
+                    canvas.height = Math.max(1, h);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', 0.85));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // 9. LOGIN MODAL, JSON BACKUP/RESTORE & UTILITIES
+        // =========================================================================
+        function openLoginModal() {
+            const modal = document.getElementById('loginModal');
+            const err = document.getElementById('loginErrorMsg');
+            if (err) err.classList.add('hidden');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const uInput = document.getElementById('loginUsernameInput').value.trim();
+            const pInput = document.getElementById('loginPasswordInput').value;
+            const err = document.getElementById('loginErrorMsg');
+
+            const matched = state.users.find(
+                u => u.username.toLowerCase() === uInput.toLowerCase() && u.password === pInput
+            );
+
+            if (!matched) {
+                if (err) {
+                    err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+
+            state.currentUserId = matched.id;
+            state.activeTab = 'dashboard';
+            if (getRoleMeta(matched.role).readOnlyProd) {
+                state.prodSubTab = 'view';
+            }
+            saveState();
+            closeLoginModal();
+            renderAll();
+            showToast(`مرحباً ${matched.fullName}`, 'success');
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sadn_Engineering_Backup_${TODAY_ISO}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير النسخة الاحتياطية JSON', 'success');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (!imported || typeof imported !== 'object') throw new Error('Invalid JSON');
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+                    state = loadState();
+                    renderAll();
+                    showToast('تم استيراد البيانات بنجاح', 'success');
+                } catch (err) {
+                    showToast('ملف JSON غير صالح', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function showToast(message, type = 'info') {
+            const box = document.createElement('div');
+            const colorMap = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white border border-slate-700'
+            };
+            box.className = `no-print fixed bottom-4 left-4 z-50 px-4 py-2.5 rounded-xl text-xs font-black shadow-xl ${colorMap[type] || colorMap.info}`;
+            box.textContent = message;
+            document.body.appendChild(box);
+            setTimeout(() => box.remove(), 2800);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        // Initial Boot
+        ensureValidWeekSelection();
+        renderAll();
+    </script>
+</body>
+</html>
